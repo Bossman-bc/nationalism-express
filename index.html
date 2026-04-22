@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Nationalism Express</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090e;--surface:#111119;--surface2:#1b1b28;--border:#252535;
+  --theory:#1e4d9e;--theory-l:#5a8fe0;--theory-bg:rgba(30,77,158,0.14);
+  --case:#8b1a28;--case-l:#d44a60;--case-bg:rgba(139,26,40,0.14);
+  --junc:#3d4f62;--junc-l:#7a9db8;--junc-bg:rgba(122,157,184,0.12);
+  --text:#d8dced;--muted:#5e6280;--dim:#1e2035;
+  --trk-t:#162d6a;--trk-c:#4a0a16;--tie:#0e0e1a;
+  --gold:#b8924a;--white:#f4f5fd;
+  --header-h:230px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{height:100%;background:var(--bg);}
+body{min-height:100%;background:var(--bg);color:var(--text);font-family:"Lora",serif;cursor:default;}
+
+/* ── GRAIN OVERLAY ── */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:0.45;}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease;}
+#splash.hide{opacity:0;pointer-events:none;}
+.sp-kicker{font-family:"Space Mono",monospace;font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;}
+.sp-title{font-family:"Playfair Display",serif;font-size:clamp(3rem,7vw,5.2rem);font-weight:700;line-height:1.02;text-align:center;color:var(--white);letter-spacing:-0.02em;}
+.sp-rule{width:1px;height:56px;background:var(--border);margin:30px auto;}
+.sp-body{max-width:480px;text-align:center;line-height:1.82;font-size:0.88rem;color:var(--muted);padding:0 28px;}
+.sp-legend{display:flex;gap:32px;margin:32px 0;flex-wrap:wrap;justify-content:center;}
+.sp-li{display:flex;align-items:center;gap:10px;font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.08em;color:var(--muted);}
+.sp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sp-dia{width:9px;height:9px;transform:rotate(45deg);flex-shrink:0;background:var(--junc-l);}
+#boardBtn{margin-top:18px;padding:13px 40px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:"Space Mono",monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;}
+#boardBtn:hover{border-color:var(--muted);background:rgba(255,255,255,0.04);}
+
+/* ── TRACK HEADER ── */
+#trackHeader{position:fixed;top:0;left:0;right:0;height:var(--header-h);z-index:500;background:var(--bg);border-bottom:1px solid var(--border);}
+#trackHeader::after{content:"";position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none;}
+#trackSvg{width:100%;height:100%;}
+.sw-line{stroke-linecap:round;fill:none;opacity:0.055;transition:opacity 0.4s;}
+.sw-line.lit{opacity:0.82;animation:flowDash 1.5s linear infinite;}
+@keyframes flowDash{to{stroke-dashoffset:-28;}}
+.t-node{cursor:crosshair;transition:opacity 0.3s,transform 0.2s;transform-origin:center;transform-box:fill-box;}
+.t-node:hover{opacity:1 !important;transform:scale(1.18);}
+.t-lbl{font-family:"Space Mono",monospace;font-size:8.5px;letter-spacing:0.05em;fill:var(--muted);pointer-events:none;transition:fill 0.3s;text-anchor:middle;}
+.t-lbl.on{fill:var(--white);font-weight:700;}
+
+/* ── PAGE WRAPPER ── */
+#pageWrap{margin-top:var(--header-h);min-height:calc(100vh - var(--header-h));position:relative;}
+
+/* ── HOME PAGE ── */
+#homePage{max-width:1200px;margin:0 auto;}
+
+/* HERO */
+.home-hero{padding:clamp(52px,7vw,90px) clamp(24px,6vw,80px) 0;position:relative;}
+.home-eyebrow{font-family:"Space Mono",monospace;font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.home-eyebrow::before{content:"";display:inline-block;width:24px;height:1px;background:var(--muted);}
+.home-title{font-family:"Playfair Display",serif;font-size:clamp(2.6rem,5.5vw,4.4rem);font-weight:700;color:var(--white);line-height:1.04;letter-spacing:-0.02em;margin-bottom:28px;max-width:820px;}
+.home-title span{color:var(--theory-l);}
+.home-thesis{font-size:1.02rem;line-height:1.88;color:var(--text);max-width:620px;margin-bottom:0;border-left:2px solid var(--theory-l);padding-left:20px;}
+
+/* HOW IT WORKS STRIP */
+.home-how{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin:clamp(40px,5vw,64px) 0 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.how-item{background:var(--bg);padding:28px clamp(18px,3vw,36px);position:relative;}
+.how-num{font-family:"Space Mono",monospace;font-size:0.6rem;letter-spacing:0.2em;color:var(--muted);margin-bottom:12px;}
+.how-head{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:9px;}
+.how-body{font-size:0.82rem;line-height:1.72;color:var(--muted);}
+.how-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+.how-dia{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--junc-l);margin-right:6px;vertical-align:middle;}
+
+/* LEGEND */
+.home-legend{display:flex;gap:28px;padding:clamp(20px,3vw,32px) clamp(24px,6vw,80px);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:8px;font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.08em;color:var(--muted);}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.leg-dia{width:9px;height:9px;transform:rotate(45deg);background:var(--junc-l);flex-shrink:0;}
+
+/* SECTION HEADERS */
+.home-section{padding:clamp(32px,4vw,48px) clamp(24px,6vw,80px) 0;}
+.home-section-label{font-family:"Space Mono",monospace;font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.home-section-label::after{content:"";flex:1;height:1px;background:var(--border);}
+
+/* CARDS */
+.home-cards{display:grid;gap:12px;padding:0 clamp(24px,6vw,80px);}
+.home-cards.theories{grid-template-columns:repeat(5,1fr);}
+.home-cards.junctions{grid-template-columns:repeat(5,1fr);}
+.home-cards.junctions-2{grid-template-columns:repeat(4,1fr);}
+.home-cards.cases{grid-template-columns:repeat(7,1fr);}
+.home-card{border:1px solid var(--border);padding:16px;cursor:pointer;transition:border-color 0.2s,transform 0.15s;position:relative;overflow:hidden;}
+.home-card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
+.home-card:hover{border-color:var(--muted);transform:translateY(-2px);}
+.home-card:hover::before{opacity:1;}
+.home-card.theory::before{background:var(--theory-bg);}
+.home-card.junction::before{background:var(--junc-bg);}
+.home-card.case::before{background:var(--case-bg);}
+.hc-net{display:block;width:100%;height:44px;margin-bottom:9px;}
+.hc-type{font-family:"Space Mono",monospace;font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:7px;position:relative;}
+.hc-type.theory{color:var(--theory-l);}
+.hc-type.junction{color:var(--junc-l);}
+.hc-type.case{color:var(--case-l);}
+.hc-name{font-family:"Playfair Display",serif;font-size:0.95rem;font-weight:700;color:var(--white);margin-bottom:4px;position:relative;line-height:1.2;}
+.hc-sub{font-size:0.74rem;color:var(--muted);line-height:1.45;position:relative;}
+.home-bottom-pad{height:64px;}
+
+/* ── STATION PAGE ── */
+#stationPage{display:none;padding:clamp(36px,5vw,68px) clamp(24px,6vw,80px) 90px;max-width:980px;margin:0 auto;}
+.stn-back{font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;margin-bottom:36px;display:inline-block;transition:color 0.2s;}
+.stn-back:hover{color:var(--text);}
+.stn-back::before{content:"← ";}
+.stn-tag{font-family:"Space Mono",monospace;font-size:0.62rem;letter-spacing:0.22em;text-transform:uppercase;padding:3px 10px;border-radius:2px;display:inline-block;margin-bottom:16px;}
+.stn-title{font-family:"Playfair Display",serif;font-size:clamp(2rem,4vw,2.9rem);font-weight:700;color:var(--white);line-height:1.08;margin-bottom:10px;}
+.stn-sub{font-family:"Playfair Display",serif;font-style:italic;font-size:1.05rem;color:var(--muted);margin-bottom:32px;}
+.stn-rule{height:1px;margin-bottom:32px;opacity:0.12;}
+.stn-connections{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;}
+.conn-pill{font-family:"Space Mono",monospace;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;border-radius:2px;}
+.conn-pill:hover{border-color:var(--muted);}
+/* TAB SYSTEM */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);margin-bottom:34px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;font-family:"Space Mono",monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;padding:11px 18px;transition:all 0.2s;white-space:nowrap;margin-bottom:-1px;}
+.tab-btn.on{color:var(--white);border-bottom-color:currentColor;}
+.tab-btn:hover{color:var(--text);}
+.tab-panel{display:none;}.tab-panel.on{display:block;}
+/* CONTENT BLOCKS */
+.sect-h{font-family:"Playfair Display",serif;font-size:1.18rem;font-weight:700;color:var(--white);margin:28px 0 12px;}
+.sect-h:first-child{margin-top:0;}
+.sect-p{font-size:0.92rem;line-height:1.9;color:var(--text);margin-bottom:16px;}
+.placeholder{background:var(--surface);border:1px dashed var(--border);padding:14px 18px;margin-bottom:14px;border-radius:2px;}
+.placeholder p{font-family:"Space Mono",monospace;font-size:0.72rem;color:var(--muted);letter-spacing:0.04em;}
+.sect-q{border-left:2px solid var(--gold);padding:16px 22px;margin:24px 0;background:var(--surface);}
+.sect-q p{font-family:"Playfair Display",serif;font-style:italic;font-size:1.02rem;line-height:1.65;color:var(--text);}
+.sect-q cite{font-family:"Space Mono",monospace;font-size:0.68rem;color:var(--muted);font-style:normal;display:block;margin-top:8px;}
+.conv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:20px 0;}
+.conv-card{background:var(--surface);border:1px solid var(--border);padding:16px;border-radius:2px;cursor:pointer;transition:border-color 0.2s;}
+.conv-card:hover{border-color:var(--muted);}
+.cc-lbl{font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:7px;}
+.cc-txt{font-size:0.82rem;line-height:1.55;color:var(--muted);}
+/* TIMELINE (case pages) */
+.timeline{border-left:1px solid var(--border);padding-left:24px;margin:28px 0;}
+.tl-item{position:relative;margin-bottom:22px;}
+.tl-item::before{content:"";position:absolute;left:-29px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--case-l);}
+.tl-year{font-family:"Space Mono",monospace;font-size:0.68rem;letter-spacing:0.1em;color:var(--case-l);margin-bottom:4px;}
+.tl-txt{font-size:0.85rem;line-height:1.6;color:var(--muted);}
+/* ── JUNCTION MATRIX (#5) ── */
+.matrix-wrap{overflow-x:auto;margin:24px 0;}
+.matrix{border-collapse:separate;border-spacing:2px;width:100%;}
+.matrix th{font-family:"Space Mono",monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);padding:8px 12px;text-align:left;background:var(--surface);font-weight:400;}
+.matrix th:first-child{min-width:130px;}
+.matrix td{padding:10px 12px;font-size:0.82rem;line-height:1.45;vertical-align:top;background:var(--surface);position:relative;transition:background 0.2s;cursor:default;}
+.matrix td:first-child{font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.06em;color:var(--muted);background:var(--bg);}
+.mx-strong{background:rgba(90,143,224,0.12) !important;border-left:2px solid var(--theory-l);}
+.mx-partial{background:rgba(184,146,74,0.1) !important;border-left:2px solid var(--gold);}
+.mx-weak{background:rgba(80,80,100,0.06) !important;border-left:2px solid var(--border);}
+.mx-badge{display:inline-block;width:16px;height:16px;border-radius:50%;font-size:0.65rem;line-height:16px;text-align:center;margin-right:5px;flex-shrink:0;vertical-align:middle;}
+.mx-badge.s{background:rgba(90,143,224,0.25);color:var(--theory-l);}
+.mx-badge.p{background:rgba(184,146,74,0.2);color:var(--gold);}
+.mx-badge.w{background:rgba(80,80,100,0.15);color:var(--muted);}
+.mx-tooltip{display:none;position:absolute;z-index:200;bottom:calc(100% + 6px);left:0;min-width:200px;max-width:300px;background:#1e2035;border:1px solid var(--border);padding:10px 14px;font-size:0.78rem;line-height:1.55;color:var(--text);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.matrix td:hover .mx-tooltip{display:block;}
+/* plain table fallback */
+.comp-table{width:100%;border-collapse:collapse;margin:24px 0;}
+.comp-table th{font-family:"Space Mono",monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface);}
+.comp-table td{padding:10px 12px;font-size:0.82rem;line-height:1.5;color:var(--text);border-bottom:1px solid var(--surface2);vertical-align:top;}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-applies{color:var(--theory-l);}
+.comp-limited{color:var(--gold);}
+.comp-no{color:var(--muted);font-style:italic;}
+
+/* ── TYPOGRAPHY PER TYPE (#9) ── */
+/* Theory: book-like */
+.page-theory .sect-p{font-size:0.96rem;line-height:2.05;letter-spacing:0.01em;}
+.page-theory .ov-lede,.page-theory .stn-sub{font-size:1.08rem;line-height:1.92;}
+.page-theory .sect-h{font-size:1.3rem;margin-top:36px;margin-bottom:16px;}
+.page-theory .tab-panel{max-width:680px;}
+/* Junction: analytical, tighter */
+.page-junction .sect-p{font-size:0.88rem;line-height:1.72;}
+.page-junction .sect-h{font-family:"Space Mono",monospace;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-top:24px;margin-bottom:10px;}
+.page-junction .tab-panel{font-family:"Space Mono",monospace;}
+.page-junction .placeholder p{font-size:0.7rem;}
+/* Case: historical record feel */
+.page-case .sect-p{font-size:0.92rem;line-height:1.9;}
+.page-case .sect-h{font-size:1.18rem;border-left:3px solid var(--case-l);padding-left:12px;margin-left:-15px;}
+.page-case .stn-title{font-size:clamp(2.2rem,4.5vw,3.2rem);}
+/* NAV PREV/NEXT */
+.stn-nav{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);}
+.stn-nav-btn{font-family:"Space Mono",monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:color 0.2s;background:none;border:none;}
+.stn-nav-btn:hover{color:var(--text);}
+
+/* ── VISITED STATES ── */
+.t-node.visited { opacity: 0.38 !important; filter: saturate(0.3); transition: opacity 0.4s, filter 0.4s; }
+
+/* ── PAGE TRANSITION ── */
+#stationPage { transition: opacity 0.18s ease; }
+
+/* ── THEORY SIDEBAR LAYOUT ── */
+.stn-theory-wrap { display: grid; grid-template-columns: 210px 1fr; gap: 52px; align-items: start; }
+@media(max-width:760px) { .stn-theory-wrap { grid-template-columns: 1fr; } }
+.theory-sidebar { border-right: 1px solid var(--border); padding-right: 28px; position: sticky; top: 80px; }
+.ts-year { font-family: "Playfair Display",serif; font-size: 2.4rem; font-weight: 700; color: var(--white); line-height: 1; margin-bottom: 6px; }
+.ts-pub { font-family: "Space Mono",monospace; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 22px; line-height: 1.7; text-transform: uppercase; }
+.ts-sect-lbl { font-family: "Space Mono",monospace; font-size: 0.58rem; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; margin-top: 20px; }
+.ts-term { display: inline-block; padding: 3px 8px; border: 1px solid var(--border); font-family: "Space Mono",monospace; font-size: 0.58rem; letter-spacing: 0.06em; color: var(--theory-l); margin: 2px 2px 0 0; border-radius: 2px; }
+
+/* ── JUNCTION SUMMARY BAR ── */
+.junc-bar { display: flex; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); padding: 16px 18px; margin-bottom: 28px; border-left: 3px solid var(--junc-l); }
+.junc-bar-item { font-family: "Space Mono",monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: var(--muted); }
+.junc-bar-item strong { color: var(--white); display: block; margin-bottom: 2px; }
+
+/* ── CASE TIMELINE PROMINENT ── */
+.timeline-wrap { margin-bottom: 36px; }
+.timeline-label { font-family: "Space Mono",monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--case-l); margin-bottom: 16px; }
+.timeline { border-left: 2px solid var(--border); padding-left: 22px; }
+.tl-item { position: relative; margin-bottom: 18px; }
+.tl-item::before { content: ""; position: absolute; left: -27px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--case-l); }
+.tl-year { font-family: "Space Mono",monospace; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--case-l); margin-bottom: 3px; font-weight: 700; }
+.tl-txt { font-size: 0.84rem; line-height: 1.6; color: var(--muted); }
+
+/* ── HOME CARD MINI NETWORK ── */
+.hc-net { display: block; width: 100%; height: 48px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <p class="sp-kicker">An Interactive Network Map</p>
+  <h1 class="sp-title">The Nationalism<br>Express</h1>
+  <div class="sp-rule"></div>
+  <p class="sp-body">Six theories. Six case studies. Seven convergence junctions. Board the train to see how competing ideas about nations and nationalism intersect across different eras and political settings.</p>
+  <div class="sp-legend">
+    <div class="sp-li"><div class="sp-dot" style="background:var(--theory-l)"></div>Theory Stations</div>
+    <div class="sp-li"><div class="sp-dia"></div>Junction Nodes</div>
+    <div class="sp-li"><div class="sp-dot" style="background:var(--case-l)"></div>Case Studies</div>
+  </div>
+  <button id="boardBtn">Board the Train</button>
+</div>
+
+<!-- PERSISTENT TRACK HEADER -->
+<div id="trackHeader">
+<svg id="trackSvg" viewBox="0 0 1400 230" preserveAspectRatio="xMidYMid meet">
+<defs>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+
+<!-- background dots -->
+<rect width="1400" height="190" fill="var(--bg)"/>
+<pattern id="hd" width="40" height="40" patternUnits="userSpaceOnUse">
+  <circle cx="20" cy="20" r="0.6" fill="#fff" opacity="0.05"/>
+</pattern>
+<rect width="1400" height="190" fill="url(#hd)"/>
+
+
+<!-- THEORY TRUNK y~42 -->
+<!-- ballast -->
+<path d="M30,42 C80,28 120,30 165,42 C210,54 260,22 350,36 C430,48 490,26 580,40 C665,52 730,22 830,36 C920,48 990,30 1085,42 C1155,52 1250,28 1390,36" fill="none" stroke="#0d1628" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+<!-- left rail -->
+<path d="M30,38 C80,24 120,26 165,38 C210,50 260,18 350,32 C430,44 490,22 580,36 C665,48 730,18 830,32 C920,44 990,26 1085,38 C1155,48 1250,24 1390,32" fill="none" stroke="#2a4a8a" stroke-width="2.5" stroke-linecap="round"/>
+<!-- right rail -->
+<path d="M30,46 C80,32 120,34 165,46 C210,58 260,26 350,40 C430,52 490,30 580,44 C665,56 730,26 830,40 C920,52 990,34 1085,46 C1155,56 1250,32 1390,40" fill="none" stroke="#2a4a8a" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M30,38 C80,24 120,26 165,38 C210,50 260,18 350,32 C430,44 490,22 580,36 C665,48 730,18 830,32 C920,44 990,26 1085,38 C1155,48 1250,24 1390,32" fill="none" stroke="#5a8fe0" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+<path d="M30,46 C80,32 120,34 165,46 C210,58 260,26 350,40 C430,52 490,30 580,44 C665,56 730,26 830,40 C920,52 990,34 1085,46 C1155,56 1250,32 1390,40" fill="none" stroke="#5a8fe0" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+<g stroke="#1a2845" stroke-width="9" stroke-linecap="round" opacity="0.9">
+  <line x1="95" y1="28" x2="97" y2="52"/><line x1="145" y1="30" x2="147" y2="54"/>
+  <line x1="200" y1="42" x2="202" y2="66"/><line x1="255" y1="28" x2="257" y2="52"/>
+  <line x1="310" y1="26" x2="312" y2="50"/><line x1="370" y1="32" x2="372" y2="56"/>
+  <line x1="430" y1="40" x2="432" y2="64"/><line x1="490" y1="25" x2="492" y2="49"/>
+  <line x1="545" y1="30" x2="547" y2="54"/><line x1="605" y1="40" x2="607" y2="64"/>
+  <line x1="665" y1="46" x2="667" y2="70"/><line x1="725" y1="26" x2="727" y2="50"/>
+  <line x1="790" y1="22" x2="792" y2="46"/><line x1="860" y1="32" x2="862" y2="56"/>
+  <line x1="930" y1="40" x2="932" y2="64"/><line x1="1000" y1="30" x2="1002" y2="54"/>
+  <line x1="1065" y1="34" x2="1067" y2="58"/><line x1="1135" y1="44" x2="1137" y2="68"/>
+  <line x1="1210" y1="30" x2="1212" y2="54"/><line x1="1300" y1="28" x2="1302" y2="52"/>
+</g>
+<!-- CASE TRUNK y~188 -->
+<path d="M30,188 C75,204 118,202 168,186 C225,168 285,204 368,196 C445,190 505,172 558,183 C616,196 672,206 730,196 C795,184 855,168 915,181 C978,196 1040,178 1118,186 C1188,194 1278,178 1390,182" fill="none" stroke="#1a030a" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+<path d="M30,184 C75,200 118,198 168,182 C225,164 285,200 368,192 C445,186 505,168 558,179 C616,192 672,202 730,192 C795,180 855,164 915,177 C978,192 1040,174 1118,182 C1188,190 1278,174 1390,178" fill="none" stroke="#5a0e1c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M30,192 C75,208 118,206 168,190 C225,172 285,208 368,200 C445,194 505,176 558,187 C616,200 672,210 730,200 C795,188 855,172 915,185 C978,200 1040,182 1118,190 C1188,198 1278,182 1390,186" fill="none" stroke="#5a0e1c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M30,184 C75,200 118,198 168,182 C225,164 285,200 368,192 C445,186 505,168 558,179 C616,192 672,202 730,192 C795,180 855,164 915,177 C978,192 1040,174 1118,182 C1188,190 1278,174 1390,178" fill="none" stroke="#d44a60" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
+<g stroke="#2a0810" stroke-width="9" stroke-linecap="round" opacity="0.9">
+  <line x1="88" y1="178" x2="90" y2="202"/><line x1="142" y1="170" x2="144" y2="194"/>
+  <line x1="200" y1="162" x2="202" y2="186"/><line x1="258" y1="178" x2="260" y2="202"/>
+  <line x1="318" y1="186" x2="320" y2="210"/><line x1="380" y1="188" x2="382" y2="212"/>
+  <line x1="438" y1="180" x2="440" y2="204"/><line x1="498" y1="170" x2="500" y2="194"/>
+  <line x1="558" y1="174" x2="560" y2="198"/><line x1="618" y1="186" x2="620" y2="210"/>
+  <line x1="678" y1="196" x2="680" y2="220"/><line x1="738" y1="190" x2="740" y2="214"/>
+  <line x1="800" y1="175" x2="802" y2="199"/><line x1="864" y1="165" x2="866" y2="189"/>
+  <line x1="928" y1="176" x2="930" y2="200"/><line x1="994" y1="178" x2="996" y2="202"/>
+  <line x1="1058" y1="180" x2="1060" y2="204"/><line x1="1130" y1="182" x2="1132" y2="206"/>
+  <line x1="1210" y1="176" x2="1212" y2="200"/><line x1="1310" y1="178" x2="1312" y2="202"/>
+</g>
+<!-- SWITCH LINES -->
+<g id="hSwitches">
+<!-- Theory → Junction: each theory to its connected junctions -->
+<path id="hs1" class="sw-line" d="M210,40 Q255,74 300,108" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs2" class="sw-line" d="M390,36 Q345,72 300,108" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs3" class="sw-line" d="M390,36 Q415,77 440,118" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs4" class="sw-line" d="M65,44 Q113,78 160,112" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs5" class="sw-line" d="M65,44 Q253,81 440,118" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs6" class="sw-line" d="M65,44 Q343,78 620,112" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs7" class="sw-line" d="M570,42 Q595,77 620,112" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs8" class="sw-line" d="M570,42 Q655,74 740,105" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs9" class="sw-line" d="M1010,42 Q980,77 950,112" stroke="var(--theory-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<!-- Junction → Case: each junction to its connected cases -->
+<path id="hs10" class="sw-line" d="M300,108 Q234,147 168,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs11" class="sw-line" d="M300,108 Q608,147 915,185" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs12" class="sw-line" d="M440,118 Q585,155 730,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs13" class="sw-line" d="M440,118 Q779,152 1118,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs14" class="sw-line" d="M440,118 Q404,155 368,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs15" class="sw-line" d="M440,118 Q678,152 915,185" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs16" class="sw-line" d="M160,112 Q164,149 168,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs17" class="sw-line" d="M160,112 Q538,149 915,185" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs18" class="sw-line" d="M160,112 Q359,148 558,183" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs19" class="sw-line" d="M620,112 Q589,148 558,183" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs20" class="sw-line" d="M620,112 Q869,149 1118,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs21" class="sw-line" d="M620,112 Q394,149 168,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs22" class="sw-line" d="M740,105 Q649,144 558,183" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs23" class="sw-line" d="M740,105 Q735,149 730,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs24" class="sw-line" d="M740,105 Q828,145 915,185" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs25" class="sw-line" d="M740,105 Q929,146 1118,186" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs26" class="sw-line" d="M740,105 Q554,149 368,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs27" class="sw-line" d="M950,112 Q840,152 730,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs28" class="sw-line" d="M950,112 Q659,152 368,192" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="hs29" class="sw-line" d="M950,112 Q933,149 915,185" stroke="var(--junc-l)" stroke-width="1.5" stroke-dasharray="5 4"/>
+</g>
+<!-- TRAIN: top-down horizontal -->
+<g id="trainG" transform="translate(65,44)">
+  <rect x="-32" y="-9" width="30" height="18" rx="2.5" fill="#c8ceea"/>
+  <polygon points="-32,-7 -40,0 -32,7" fill="#9aa0c0"/>
+  <rect x="-30" y="-9" width="7" height="4" rx="1" fill="#1a2042" opacity="0.85"/>
+  <rect x="-30" y="5" width="7" height="4" rx="1" fill="#1a2042" opacity="0.85"/>
+  <rect x="-20" y="-9" width="6" height="4" rx="1" fill="#1a2042" opacity="0.7"/>
+  <rect x="-20" y="5" width="6" height="4" rx="1" fill="#1a2042" opacity="0.7"/>
+  <rect x="-32" y="-2" width="30" height="4" rx="1" fill="#b0b8d8" opacity="0.4"/>
+  <line x1="-2" y1="0" x2="4" y2="0" stroke="#7a80a0" stroke-width="2"/>
+  <rect x="4" y="-8" width="24" height="16" rx="2" fill="#a8aece"/>
+  <rect x="6" y="-8" width="8" height="4" rx="1" fill="#1a2042" opacity="0.65"/>
+  <rect x="6" y="4" width="8" height="4" rx="1" fill="#1a2042" opacity="0.65"/>
+  <rect x="16" y="-8" width="8" height="4" rx="1" fill="#1a2042" opacity="0.65"/>
+  <rect x="16" y="4" width="8" height="4" rx="1" fill="#1a2042" opacity="0.65"/>
+  <line x1="28" y1="0" x2="34" y2="0" stroke="#7a80a0" stroke-width="2"/>
+  <rect x="34" y="-7" width="22" height="14" rx="2" fill="#9098b8"/>
+  <rect x="36" y="-7" width="7" height="4" rx="1" fill="#1a2042" opacity="0.6"/>
+  <rect x="36" y="3" width="7" height="4" rx="1" fill="#1a2042" opacity="0.6"/>
+  <rect x="46" y="-7" width="7" height="4" rx="1" fill="#1a2042" opacity="0.6"/>
+  <rect x="46" y="3" width="7" height="4" rx="1" fill="#1a2042" opacity="0.6"/>
+  <circle cx="-28" cy="-11" r="3" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="-28" cy="11" r="3" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="-14" cy="-11" r="3" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="-14" cy="11" r="3" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="9" cy="-10" r="2.5" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="9" cy="10" r="2.5" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="24" cy="-10" r="2.5" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="24" cy="10" r="2.5" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="38" cy="-9" r="2" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="38" cy="9" r="2" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="52" cy="-9" r="2" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+  <circle cx="52" cy="9" r="2" fill="#1e2238" stroke="#50587a" stroke-width="1"/>
+</g>
+<!-- line labels -->
+<text x="22" y="16" fill="var(--theory-l)" font-family="Space Mono,monospace" font-size="7" letter-spacing="0.15em" opacity="0.5">THEORY LINE</text>
+<text x="22" y="224" fill="var(--case-l)" font-family="Space Mono,monospace" font-size="7" letter-spacing="0.15em" opacity="0.5">CASE LINE</text>
+
+<!-- THEORY STATION NODES -->
+<g id="hTheory">
+  <circle id="hn_renan" class="t-node" cx="65" cy="44" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_renan" x="65" y="26">RENAN</text>
+  <circle id="hn_anderson" class="t-node" cx="210" cy="40" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_anderson" x="210" y="22">ANDERSON</text>
+  <circle id="hn_hobsbawm" class="t-node" cx="390" cy="36" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_hobsbawm" x="390" y="18">HOBSBAWM</text>
+  <circle id="hn_smith" class="t-node" cx="570" cy="42" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_smith" x="570" y="24">SMITH</text>
+  <circle id="hn_leadership" class="t-node" cx="790" cy="38" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_leadership" x="790" y="20">LEADERSHIP</text>
+  <circle id="hn_naitoros" class="t-node" cx="1010" cy="42" r="11" fill="var(--theory)" stroke="var(--theory-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_naitoros" x="1010" y="24">NAI &amp; TOROS</text>
+</g>
+
+<!-- JUNCTION DIAMONDS -->
+<g id="hJunc">
+  <polygon id="hn_j4" class="t-node" points="160,100 174,112 160,124 146,112" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j4" x="160" y="92">SUFFERING</text>
+  <polygon id="hn_j1" class="t-node" points="300,96 314,108 300,120 286,108" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j1" x="300" y="88">PRINT CULTURE</text>
+  <polygon id="hn_j3" class="t-node" points="440,106 454,118 440,130 426,118" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j3" x="440" y="98">SEL. MEMORY</text>
+  <polygon id="hn_j7" class="t-node" points="620,100 634,112 620,124 606,112" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j7" x="620" y="92">VIOLENCE</text>
+  <polygon id="hn_j2" class="t-node" points="740,93 754,105 740,117 726,105" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j2" x="740" y="85">ETHNIC CORE</text>
+  <polygon id="hn_j6" class="t-node" points="950,100 964,112 950,124 936,112" fill="var(--surface2)" stroke="var(--junc-l)" stroke-width="1.8"/>
+  <text class="t-lbl" id="hl_j6" x="950" y="92">DARK TRIAD</text>
+</g>>
+
+<!-- CASE NODES -->
+<g id="hCase">
+  <circle id="hn_argentina" class="t-node" cx="168" cy="186" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_argentina" x="168" y="218">ARGENTINA</text>
+  <circle id="hn_usa" class="t-node" cx="368" cy="192" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_usa" x="368" y="218">USA</text>
+  <circle id="hn_bosnia" class="t-node" cx="558" cy="183" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_bosnia" x="558" y="218">BOSNIA</text>
+  <circle id="hn_turkey" class="t-node" cx="730" cy="192" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_turkey" x="730" y="218">TURKEY</text>
+  <circle id="hn_israel" class="t-node" cx="915" cy="185" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_israel" x="915" y="218">ISRAEL</text>
+  <circle id="hn_zimbabwe" class="t-node" cx="1118" cy="186" r="11" fill="var(--case)" stroke="var(--case-l)" stroke-width="2"/>
+  <text class="t-lbl" id="hl_zimbabwe" x="1118" y="218">ZIMBABWE</text>
+  <!-- conclusion: double-ring hexagon -->
+  <polygon id="hn_conclusion" class="t-node" points="1310,166 1324,174 1324,190 1310,198 1296,190 1296,174" fill="#1e1230" stroke="#9a7ed4" stroke-width="2"/>
+  <polygon points="1310,169 1321,175 1321,187 1310,193 1299,187 1299,175" fill="none" stroke="#9a7ed4" stroke-width="0.8" opacity="0.5"/>
+  <text class="t-lbl" id="hl_conclusion" x="1310" y="218" style="fill:#9a7ed4;font-weight:700">CONCLUSION</text>
+</g>
+
+
+
+<!-- line labels -->
+<text x="22" y="16" fill="var(--theory-l)" font-family="Space Mono,monospace" font-size="7" letter-spacing="0.15em" opacity="0.5">THEORY LINE</text>
+<text x="22" y="224" fill="var(--case-l)" font-family="Space Mono,monospace" font-size="7" letter-spacing="0.15em" opacity="0.5">CASE LINE</text>
+</svg>
+</div>
+
+<!-- PAGE CONTENT -->
+<div id="pageWrap">
+  <div id="homePage"></div>
+  <div id="stationPage"></div>
+</div>
+<script>
+// ── COORDINATES (scaled for 1400x190 header viewBox) ──
+const HC = {
+  renan:{x:65,y:44}, anderson:{x:210,y:40}, hobsbawm:{x:390,y:36},
+  smith:{x:570,y:42}, leadership:{x:790,y:38}, naitoros:{x:1010,y:42},
+  j1:{x:300,y:108}, j2:{x:740,y:105}, j3:{x:440,y:118},
+  j4:{x:160,y:112}, j6:{x:950,y:112}, j7:{x:620,y:112},
+  argentina:{x:168,y:186}, usa:{x:368,y:192}, bosnia:{x:558,y:183},
+  turkey:{x:730,y:192}, israel:{x:915,y:185}, zimbabwe:{x:1118,y:186},
+  conclusion:{x:1310,y:182}, bibliography:{x:1240,y:192}
+};
+
+// ── CONNECTIONS ──
+const HCONNS = {
+  renan:["hs4","hs5","hs6"],
+  anderson:["hs1"],
+  hobsbawm:["hs2","hs3"],
+  smith:["hs7","hs8"],
+  leadership:[],
+  naitoros:["hs9"],
+  j1:["hs1","hs2","hs10","hs11"],
+  j2:["hs8","hs22","hs23","hs24","hs25","hs26"],
+  j3:["hs3","hs5","hs12","hs13","hs14","hs15"],
+  j4:["hs4","hs16","hs17","hs18"],
+  j6:["hs9","hs27","hs28","hs29"],
+  j7:["hs6","hs7","hs19","hs20","hs21"],
+  argentina:["hs10","hs16","hs21"],
+  usa:["hs14","hs26","hs28"],
+  bosnia:["hs18","hs19","hs22"],
+  turkey:["hs12","hs23","hs27"],
+  israel:["hs11","hs15","hs17","hs24","hs29"],
+  zimbabwe:["hs13","hs20","hs25"],
+  conclusion:[], bibliography:[]
+};
+
+const HSW = {
+  hs1:["anderson","j1"], hs2:["hobsbawm","j1"],
+  hs3:["hobsbawm","j3"], hs4:["renan","j4"],
+  hs5:["renan","j3"], hs6:["renan","j7"],
+  hs7:["smith","j7"], hs8:["smith","j2"],
+  hs9:["naitoros","j6"],
+  hs10:["j1","argentina"], hs11:["j1","israel"],
+  hs12:["j3","turkey"], hs13:["j3","zimbabwe"],
+  hs14:["j3","usa"], hs15:["j3","israel"],
+  hs16:["j4","argentina"], hs17:["j4","israel"],
+  hs18:["j4","bosnia"],
+  hs19:["j7","bosnia"], hs20:["j7","zimbabwe"],
+  hs21:["j7","argentina"],
+  hs22:["j2","bosnia"], hs23:["j2","turkey"],
+  hs24:["j2","israel"], hs25:["j2","zimbabwe"],
+  hs26:["j2","usa"],
+  hs27:["j6","turkey"], hs28:["j6","usa"],
+  hs29:["j6","israel"]
+};
+
+const ORDER = [
+  "renan","anderson","hobsbawm","smith","leadership","naitoros",
+  "j1","j2","j3","j4","j6","j7",
+  "argentina","usa","bosnia","turkey","israel","zimbabwe",
+  "conclusion","bibliography"
+];
+
+const ALL_NODES = [...ORDER];
+let current = null;
+let trainX = 155, trainY = 55;
+let animId = null;
+const visited = new Set();
+
+const THEORY_META = {
+  renan:{year:"1882",pub:"Sorbonne Lecture",terms:["Daily Plebiscite","Collective Forgetting","Spiritual Principle","Voluntary Association"]},
+  anderson:{year:"1983",pub:"Verso Books",terms:["Imagined Community","Print Capitalism","Simultaneity","Novel & Newspaper"]},
+  hobsbawm:{year:"1990",pub:"Cambridge UP",terms:["Invented Tradition","Proto-nationalism","Nations Follow Nationalism"]},
+  smith:{year:"1986",pub:"Basil Blackwell",terms:["Ethnie","Ethnic Core","Ethnic Myth","Lateral vs Vertical Ethnies"]},
+  leadership:{year:"2021",pub:"BMJ Leader",terms:["Great Man Theory","Transformational Leadership","Transactional Leadership","Situational Leadership"]},
+  naitoros:{year:"2020",pub:"Terrorism and Political Violence",terms:["Dark Triad","Narcissism","Machiavellianism","Psychopathy","Big Five"]}
+};
+
+function markVisited(id) {
+  const el = document.getElementById("hn_" + id);
+  if (el) el.classList.add("visited");
+}
+
+// ── TRAIN ANIMATION ──
+function moveTrain(tx, ty) {
+  if (animId) cancelAnimationFrame(animId);
+  const sx = trainX, sy = trainY;
+  const dx = tx - sx, dy = ty - sy;
+  let step = 0; const steps = 45;
+  function frame() {
+    step++;
+    const t = step/steps;
+    const e = t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+    trainX = sx + dx*e; trainY = sy + dy*e;
+    const g = document.getElementById("trainG");
+    if (g) g.setAttribute("transform","translate("+trainX+","+trainY+")");
+    if (step < steps) animId = requestAnimationFrame(frame);
+  }
+  animId = requestAnimationFrame(frame);
+}
+
+// ── HEADER HIGHLIGHT ──
+function highlightHeader(id) {
+  ALL_NODES.forEach(n => {
+    const el = document.getElementById("hn_"+n);
+    const lb = document.getElementById("hl_"+n);
+    if (el) el.style.opacity = "0.3";
+    if (lb) lb.classList.remove("on");
+  });
+  document.querySelectorAll(".sw-line").forEach(e => e.classList.remove("lit"));
+  (HCONNS[id]||[]).forEach(sw => {
+    const el = document.getElementById(sw);
+    if (el) el.classList.add("lit");
+    (HSW[sw]||[]).forEach(n => {
+      const en = document.getElementById("hn_"+n);
+      const ln = document.getElementById("hl_"+n);
+      if (en) en.style.opacity = "1";
+      if (ln) ln.classList.add("on");
+    });
+  });
+  const sel = document.getElementById("hn_"+id);
+  const slb = document.getElementById("hl_"+id);
+  if (sel) { sel.style.opacity = "1"; sel.style.filter = "brightness(1.5)"; }
+  if (slb) { slb.classList.add("on"); }
+  const c = HC[id];
+  if (c) moveTrain(c.x, c.y);
+}
+
+function resetHeader() {
+  ALL_NODES.forEach(n => {
+    const el = document.getElementById("hn_"+n);
+    if (el) { el.style.opacity = "1"; el.style.filter = ""; }
+    const lb = document.getElementById("hl_"+n);
+    if (lb) lb.classList.remove("on");
+  });
+  document.querySelectorAll(".sw-line").forEach(e => e.classList.remove("lit"));
+}
+
+// ── PAGE ROUTING ──
+function goHome() {
+  current = null;
+  resetHeader();
+  document.getElementById("homePage").style.display = "block";
+  document.getElementById("stationPage").style.display = "none";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function goStation(id) {
+  current = id;
+  visited.add(id);
+  markVisited(id);
+  highlightHeader(id);
+  document.getElementById("homePage").style.display = "none";
+  const sp = document.getElementById("stationPage");
+  if (sp.style.display === "none" || sp.style.display === "") {
+    sp.style.display = "block";
+    sp.style.opacity = "0";
+    renderStation(id);
+    requestAnimationFrame(() => { sp.style.opacity = "1"; });
+    window.scrollTo({top:0,behavior:"smooth"});
+  } else {
+    sp.style.opacity = "0";
+    setTimeout(() => {
+      renderStation(id);
+      sp.style.opacity = "1";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }, 180);
+  }
+}
+
+function prevStn() {
+  if (!current) return;
+  const i = ORDER.indexOf(current);
+  goStation(ORDER[(i-1+ORDER.length)%ORDER.length]);
+}
+function nextStn() {
+  if (!current) return;
+  const i = ORDER.indexOf(current);
+  goStation(ORDER[(i+1)%ORDER.length]);
+}
+
+// ── TAB SWITCHER ──
+function switchTab(btn, i) {
+  const wrap = btn.closest(".tab-wrap");
+  wrap.querySelectorAll(".tab-btn").forEach((b,j) => b.classList.toggle("on",j===i));
+  wrap.querySelectorAll(".tab-panel").forEach((p,j) => p.classList.toggle("on",j===i));
+}
+
+// ── HELPERS ──
+function getConnectedIds(id) {
+  const swIds = HCONNS[id] || [];
+  return [...new Set(swIds.flatMap(sw => HSW[sw] || []).filter(n => n !== id))];
+}
+
+function miniNetworkSvg(id) {
+  const d = D[id];
+  const connIds = getConnectedIds(id);
+  const nc = {theory:"#5a8fe0",junction:"#7a9db8",case:"#d44a60",synthesis:"#9a7ed4"};
+  const mc = nc[d.type] || "#8080a0";
+  const cx = 50, cy = 28, R = 20;
+  let lines = "", dots = "";
+  connIds.slice(0, 9).forEach((nid, i) => {
+    const angle = (i / Math.min(connIds.length, 9)) * Math.PI * 2 - Math.PI / 2;
+    const x = +(cx + Math.cos(angle) * R).toFixed(1);
+    const y = +(cy + Math.sin(angle) * R).toFixed(1);
+    const nd = D[nid];
+    const c2 = nd ? (nc[nd.type] || "#8080a0") : "#8080a0";
+    lines += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c2}" stroke-width="0.7" opacity="0.35"/>`;
+    dots += `<circle cx="${x}" cy="${y}" r="2.5" fill="${c2}" opacity="0.7"/>`;
+  });
+  const center = d.type === "junction"
+    ? `<polygon points="${cx},${cy-6} ${cx+6},${cy} ${cx},${cy+6} ${cx-6},${cy}" fill="${mc}" opacity="0.95"/>`
+    : `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${mc}" opacity="0.95"/>`;
+  return `<svg viewBox="0 0 100 56" xmlns="http://www.w3.org/2000/svg" class="hc-net">${lines}${dots}${center}</svg>`;
+}
+
+// ── BUILD TAB CONTENT (#5 matrix + #9 typography) ──
+function buildTabContent(tab, pageType) {
+  let html = "";
+  (tab.sects || []).forEach(s => {
+    if (s.h) html += `<h3 class="sect-h">${s.h}</h3>`;
+    (s.ps || []).forEach(p => { html += `<p class="sect-p">${p}</p>`; });
+    if (s.placeholder) {
+      html += `<div class="placeholder"><p>${s.placeholder}</p></div>`;
+    }
+    if (s.quote) {
+      html += `<div class="sect-q"><p>${s.quote.text}</p><cite>${s.quote.author}</cite></div>`;
+    }
+    if (s.table && s.table.length > 1) {
+      // Use matrix for junction pages, plain table otherwise
+      if (pageType === "junction" || pageType === "synthesis") {
+        html += buildMatrix(s.table);
+      } else {
+        html += buildPlainTable(s.table);
+      }
+    }
+    if (s.cards && s.cards.length) {
+      html += `<div class="conv-grid">` +
+        s.cards.map(card => `<div class="conv-card" onclick="goStation('${card.id||""}')">
+          <div class="cc-lbl" style="color:${card.color}">${card.label}</div>
+          <div class="cc-txt">${card.text}</div>
+        </div>`).join("") + `</div>`;
+    }
+  });
+  return html;
+}
+
+function buildMatrix(rows) {
+  // rows[0] = headers, rows[1..] = data
+  // Detect strength: "Applies" → strong, "Limited"/"Partial"/"~" → partial, "Does not"/"Weak"/"N/A" → weak
+  const headers = rows[0];
+  const dataRows = rows.slice(1);
+  let html = `<div class="matrix-wrap"><table class="matrix"><thead><tr>`;
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += `</tr></thead><tbody>`;
+  dataRows.forEach(row => {
+    html += `<tr>`;
+    row.forEach((cell, ci) => {
+      if (ci === 0) {
+        html += `<td>${cell}</td>`;
+        return;
+      }
+      const lo = cell.toLowerCase();
+      let cls = "", badge = "", strength = "";
+      if (lo.includes("applies") || lo.startsWith("✔") || lo.includes("strong") || lo.includes("full") || lo.includes("direct")) {
+        cls = "mx-strong"; badge = `<span class="mx-badge s">✔</span>`; strength = "strong";
+      } else if (lo.includes("limited") || lo.includes("partial") || lo.startsWith("~") || lo.includes("moderate") || lo.includes("indirect") || lo.includes("debated")) {
+        cls = "mx-partial"; badge = `<span class="mx-badge p">~</span>`; strength = "partial";
+      } else if (lo.includes("does not") || lo.startsWith("✖") || lo.includes("weak") || lo.includes("n/a")) {
+        cls = "mx-weak"; badge = `<span class="mx-badge w">✖</span>`; strength = "weak";
+      }
+      // tooltip = full cell text
+      const tooltip = cell.length > 40 ? `<div class="mx-tooltip">${cell}</div>` : "";
+      const display = cell.length > 48 ? cell.slice(0,46) + "…" : cell;
+      html += `<td class="${cls}">${badge}${display}${tooltip}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function buildPlainTable(rows) {
+  const headers = rows[0];
+  const dataRows = rows.slice(1);
+  let html = `<table class="comp-table"><thead><tr>`;
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += `</tr></thead><tbody>`;
+  dataRows.forEach(row => {
+    html += `<tr>`;
+    row.forEach((cell, ci) => {
+      const lo = cell.toLowerCase();
+      let cls = "";
+      if (ci > 0) {
+        if (lo.includes("applies")) cls = ' class="comp-applies"';
+        else if (lo.includes("limited") || lo.includes("partial")) cls = ' class="comp-limited"';
+        else if (lo.includes("does not")) cls = ' class="comp-no"';
+      }
+      html += `<td${cls}>${cell}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+// ── STATION RENDERER ──
+function renderStation(id) {
+  const d = D[id];
+  if (!d) return;
+  const colorMap = {theory:"var(--theory-l)",junction:"var(--junc-l)",case:"var(--case-l)",synthesis:"#9a7ed4"};
+  const bgMap = {theory:"var(--theory-bg)",junction:"var(--junc-bg)",case:"var(--case-bg)",synthesis:"rgba(154,126,212,0.1)"};
+  const col = colorMap[d.type] || "var(--muted)";
+  const bg = bgMap[d.type] || "var(--surface)";
+  const connIds = getConnectedIds(id);
+  const pillsHtml = connIds.map(n => {
+    const nd = D[n]; if (!nd) return "";
+    const nc2 = colorMap[nd.type] || "var(--muted)";
+    return `<span class="conn-pill" style="color:${nc2};border-color:${nc2}33" onclick="goStation('${n}')">${nd.title}</span>`;
+  }).join("");
+
+  let tabBtns = "", tabPanels = "";
+  (d.tabs || []).forEach((tab, i) => {
+    tabBtns += `<button class="tab-btn${i===0?" on":""}" onclick="switchTab(this,${i})">${tab.label}</button>`;
+    tabPanels += `<div class="tab-panel${i===0?" on":""}">${buildTabContent(tab, d.type)}</div>`;
+  });
+  const tabWrap = `<div class="tab-wrap"><div class="tab-bar">${tabBtns}</div>${tabPanels}</div>`;
+
+  // Header (shared across all types)
+  let header = `
+    <span class="stn-back" onclick="goHome()">All Stations</span>
+    <span class="stn-tag" style="background:${bg};color:${col}">${d.tag}</span>
+    <h1 class="stn-title">${d.title}</h1>
+    <p class="stn-sub">${d.sub}</p>
+    <div class="stn-rule" style="background:${col}"></div>`;
+
+  let body = "";
+
+  if (d.type === "theory") {
+    // Theory: sticky sidebar + tab content
+    const meta = THEORY_META[id] || {};
+    const termsHtml = (meta.terms || []).map(t => `<span class="ts-term">${t}</span>`).join("");
+    const connPillsSide = connIds.map(n => {
+      const nd = D[n]; if (!nd) return "";
+      const nc2 = colorMap[nd.type] || "var(--muted)";
+      return `<div style="margin-bottom:6px;font-family:Space Mono,monospace;font-size:0.62rem;color:${nc2};cursor:pointer;letter-spacing:0.06em" onclick="goStation('${n}')">→ ${nd.title}</div>`;
+    }).join("");
+    body = `<div class="stn-theory-wrap">
+      <aside class="theory-sidebar">
+        <div class="ts-year">${meta.year || ""}</div>
+        <div class="ts-pub">${meta.pub || ""}</div>
+        <div class="ts-sect-lbl">Key Concepts</div>
+        <div style="margin-bottom:4px">${termsHtml}</div>
+        <div class="ts-sect-lbl">Connects To</div>
+        ${connPillsSide}
+      </aside>
+      <div>${tabWrap}</div>
+    </div>`;
+  } else if (d.type === "junction" || d.type === "synthesis") {
+    // Junction: summary bar above tabs
+    const theories = connIds.filter(n => D[n] && D[n].type === "theory");
+    const cases = connIds.filter(n => D[n] && D[n].type === "case");
+    const theoryList = theories.map(n => `<span style="color:var(--theory-l);cursor:pointer" onclick="goStation('${n}')">${D[n].title}</span>`).join(", ");
+    const caseList = cases.map(n => `<span style="color:var(--case-l);cursor:pointer" onclick="goStation('${n}')">${D[n].title}</span>`).join(", ");
+    const barHtml = `<div class="junc-bar">
+      ${theories.length ? `<div class="junc-bar-item"><strong>Theories</strong>${theoryList}</div>` : ""}
+      ${cases.length ? `<div class="junc-bar-item" style="margin-left:auto"><strong>Cases</strong>${caseList}</div>` : ""}
+    </div>`;
+    body = barHtml + tabWrap;
+  } else if (d.type === "case") {
+    // Case: prominent timeline then tabs
+    let timelineHtml = "";
+    if (d.timeline && d.timeline.length) {
+      timelineHtml = `<div class="timeline-wrap">
+        <div class="timeline-label">Political Timeline</div>
+        <div class="timeline">` +
+        d.timeline.map(t => `<div class="tl-item"><div class="tl-year">${t.year}</div><div class="tl-txt">${t.text}</div></div>`).join("") +
+        `</div></div>`;
+    }
+    body = timelineHtml + tabWrap;
+  } else {
+    body = tabWrap;
+  }
+
+  const idx = ORDER.indexOf(id);
+  const prevId = ORDER[(idx - 1 + ORDER.length) % ORDER.length];
+  const nextId = ORDER[(idx + 1) % ORDER.length];
+  const prevTitle = D[prevId] ? D[prevId].title : "";
+  const nextTitle = D[nextId] ? D[nextId].title : "";
+  const navHtml = `<div class="stn-nav">
+    <button class="stn-nav-btn" onclick="prevStn()">&#8592; ${prevTitle}</button>
+    <button class="stn-nav-btn" onclick="nextStn()">${nextTitle} &#8594;</button>
+  </div>`;
+
+  const sp2 = document.getElementById("stationPage");
+  sp2.className = "page-" + (d.type || "case");
+  sp2.innerHTML = header + body + navHtml;
+}
+
+// ── HOME PAGE RENDERER ──
+function renderHome() {
+  const theories = ["renan","anderson","hobsbawm","smith","leadership","naitoros"];
+  const junctions = ["j1","j2","j3","j4","j5","j6","j7","j8","j9"];
+  const cases = ["argentina","usa","bosnia","turkey","israel","zimbabwe","conclusion"];
+  const colorMap = {theory:"var(--theory-l)",junction:"var(--junc-l)",case:"var(--case-l)",synthesis:"#9a7ed4"};
+
+  function card(id) {
+    const d = D[id]; if (!d) return "";
+    const vis = visited.has(id) ? "opacity:0.55;" : "";
+    const net = miniNetworkSvg(id);
+    const typeClass = d.type === "synthesis" ? "case" : d.type;
+    return `<div class="home-card ${typeClass}" style="${vis}" onclick="goStation('${id}')">
+      ${net}
+      <div class="hc-type ${typeClass}">${d.tag}</div>
+      <div class="hc-name">${d.title}</div>
+      <div class="hc-sub">${d.sub}</div>
+    </div>`;
+  }
+
+  document.getElementById("homePage").innerHTML = `
+    <div class="home-hero">
+      <p class="home-eyebrow">American University &nbsp;·&nbsp; School of International Service</p>
+      <h1 class="home-title">The Nationalism<br><span>Express</span></h1>
+      <p class="home-thesis">Nationalism is not created a single phenomenon, it is produced through the interaction between institutions, ideas, and political actors. We have found, through our research, that these interactions are similar across contexts as different as post-colonial Zimbabwe, post-communist Bosnia, and contemporary Turkey. The network above maps six theories of nations and nationalism with six cases, through seven junctions.</p>
+    </div>
+
+    <div class="home-how">
+      <div class="how-item">
+        <div class="how-num">01</div>
+        <div class="how-head"><span class="how-dot" style="background:var(--theory-l)"></span>Theory Stations</div>
+        <div class="how-body">Six scholarly frameworks, including Anderson, Hobsbawm, Benmira and Agboola, Nai and Toros, Renan, and Smith, each representing a unique explanation for how nations and nationalism are created, sustained, and weaponized. Click any to read the argument and its limits.</div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">02</div>
+        <div class="how-head"><span class="how-dia"></span>Junction Nodes</div>
+        <div class="how-body">Seven junctions where two or more cases independently align with a theory of nations and nationalism. The convergence points show how theories are present in multiple cases, across different contexts.</div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">03</div>
+        <div class="how-head"><span class="how-dot" style="background:var(--case-l)"></span>Case Studies</div>
+        <div class="how-body">Six nations, Argentina, USA, Bosnia, Turkey, Israel, and Zimbabwe, selected to test the theories against real histories. Click to see the timeline and summary of the case.</div>
+      </div>
+    </div>
+
+    <div class="home-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--theory-l)"></div>Theory Station</div>
+      <div class="leg-item"><div class="leg-dia"></div>Junction Node</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--case-l)"></div>Case Study</div>
+      <div class="leg-item" style="margin-left:auto;font-size:0.6rem;">Click any node on the track above to navigate directly</div>
+    </div>
+
+    <div class="home-section">
+      <div class="home-section-label" style="color:var(--theory-l)">Theory Stations</div>
+    </div>
+    <div class="home-cards theories" style="padding:0 clamp(24px,6vw,80px);margin-bottom:12px;">
+      ${theories.map(card).join("")}
+    </div>
+
+    <div class="home-section" style="padding-top:clamp(24px,3vw,36px)">
+      <div class="home-section-label" style="color:var(--junc-l)">Junction Nodes</div>
+    </div>
+    <div class="home-cards junctions" style="padding:0 clamp(24px,6vw,80px);margin-bottom:12px;">
+      ${junctions.slice(0,5).map(card).join("")}
+    </div>
+    <div class="home-cards junctions-2" style="padding:0 clamp(24px,6vw,80px);margin-bottom:12px;">
+      ${junctions.slice(5).map(card).join("")}
+    </div>
+
+    <div class="home-section" style="padding-top:clamp(24px,3vw,36px)">
+      <div class="home-section-label" style="color:var(--case-l)">Case Studies</div>
+    </div>
+    <div class="home-cards cases" style="padding:0 clamp(24px,6vw,80px);margin-bottom:12px;">
+      ${cases.map(card).join("")}
+    </div>
+    <div class="home-bottom-pad"></div>
+  `;
+}
+
+
+</script>
+
+<script>
+const D = {
+"renan":{"type":"theory","tag":"THEORY",
+  "title":"Ernest Renan","sub":"What Is a Nation? (1882)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["In “What is a Nation?,” a lecture delivered at the Sorbonne on March 11, 1882, Ernest Renan poses a deceptively simple question and proceeds to dismantle every answer that scholars have come up with. The consensus among many, even today, is that a combination of race, language, religion, shared economic interest, geography, and natural frontiers satisfies the question, but Renan systematically rejects each as insufficient or dangerous as a basis for nationhood. After dismantling each theory, he argues that a nation is a rich legacy of memories and a desire to continue to live together.",
+        "Renan first establishes that nations are not natural formations and are a relatively recent phenomenon. They are not products of ethnicity or based on specific terrain. The nations of Europe, he illustrates, were created through conquest, dynastic ambition, and a slow fusion of formerly entirely distinct populations from the continent. France, for instance, has Celtic, Iberian, and Germanic populations that were conquered and intermarried across centuries, and who no longer remember, or need to remember, that their unity was imposed by force and conquest. He claims that “unity is always brutally established” and the creation of France was “the result of a campaign of terror and extermination that continued for nearly a century.” Thus, his analysis leads to an invaluable idea: forgetting, or historical error, is an essential factor in the creation of a nation, because historical inquiry threatens national unity because it illuminates the violence as the origin of every political formation. Although multiple communities may have little in common and distinct memories and experiences, the “modern nation is the historical result of a number of facts that have converged in the same direction.”",
+        "Renan’s rejection of race as a structural condition for a nation is politically relevant in 1882, especially as many prominent theorists during the Franco-Prussian War (1870) justified annexation on ethnographic grounds. Although many argue that race is what constitutes legitimacy to a territory, he argues that there are no pure races, as every European nation is a mixture of Celtic, Iberian, Slavic, Germanic, Greek, and more. Renan claims race is a zoological category that has no meaningful application to politics. He applies the same logic to language as the United States and England share a language but are not one nation and Switzerland has three languages and is. Religion, as one can be any nationality and practice any religion is something individual and no longer represents a nation.",
+        "In the third section of his lecture, Renan defines a nation as a soul, or spiritual principle constituted by two things that are, in the deepest sense, one. The first is a common rich legacy of memories: great achievements completed together, sacrifices made together, and suffering endured together. Renan emphasizes the importance of shared suffering as mourning “impose[s] duties and require[s] a common effort.” The second is the desire to continue living together, to go on investing in the jointly shared heritage. Nations are not permanent, natural, or divine. They only exist if those in it voluntarily, continuously affirm its existence.",
+        "Renan’s framework that does not require nations to be ancient, organic, or ethnically homogeneous, but that their members share a constructed narrative of common memory and actively wish to continue as a collective group, is exceptionally well suited for our project, as nationalist strongmen work intensely to deliberately engineer that narrative."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["Renan’s theory is voluntarist, meaning that his framework of a nation relies on the consent and the ongoing will of the population to continue as a nation. Thus, it poses limitations because in our cases consent is manufactured through coercion, media capture, and systematic oppression of dissent. However, the limitation does not undermine Renan’s usefulness to our project, as he provides the fundamental concept that nations are built on curated memory and willed continuation, which the cases illustrate, in the complex context of modern authoritarianism."]}]}
+  ]
+},
+"anderson":{"type":"theory","tag":"THEORY",
+  "title":"Benedict Anderson","sub":"Imagined Communities (1983)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["In his book, Imagined Communities, Benedict Anderson explains the imaginary aspect of nationalism, which derives not from an invented myth of creation, but from the concept that the nation is, itself, in the minds of the people that form it. Throughout the book, but especially early on, Anderson asserts that it is truly impossible that every member of a nation knows every other member. Therefore, most of the work done to envision a nation comes from the imagination. A citizen needs to create the understanding that people far away share the same culture, language, and identity as themselves.",
+        "However, the author adds more to his definition. He mentions nations being imagined as limited and sovereign. Limited because it is finite and has borders with other nations. No singular one is continuous, and it is no longer possible to imagine a “mankind nation.” And sovereign because, when nations were originally defined — that is, the Renaissance and Enlightenment eras —, they served to defy the idea of God-given rulership and dynastic monarchies. Thus, these new movements wished to believe themselves to be representative of the true opinion of the majority.",
+        "Finally, Anderson mentions nations as communities. He does so because, in his theory, “regardless of the actual inequality and exploitation that may prevail in each, the nation is always conceived as a deep, horizontal comradeship.” These communities prompt people to die defending them; a feeling not many other regimes have managed to spark in its following.",
+        "Having defined his thesis, Anderson then moves to both history and theory, attempting to explain what has prompted nationalism, how it went right or wrong, and what is it about it that ignites such fervor in the imagined community. He argues that print-capitalism is the main player in bringing certain groups together in national unity. After all, if a person in one stretch of the nation reads the same news in the same language as someone in the other end, it is likelier that both these individuals begin feeling a fantastic connection that ties them to a larger group. He furthermore discusses how print-capitalism made many populations aware of the “immemorial past” their vernacular (every-day) languages had, and giving this community of speakers a mystic past at which to look at with awe.",
+        "In the historical realm, Anderson argues that it is The Americas that first begin these nationalist currents. In many cases, revolutions were led by creoles, who had been educated at the highest standards, but were often barred from any imperial positions, leading to enlightened but restricted individuals, who began to find home more in the colony than in the colonizer. Europe would only follow in the former’s footsteps, reinventing these nationalisms to their own situation, more assimilated to a revival of both language and tribe. Later on, it would be these European revolutionary spirits that encouraged most of Asia and Africa to revolt as well, since Europe could not help but transmit the nationalist ideals to these populations.",
+        "Anderson’s theory is extremely relevant and makes a very solid attempt at explaining the whys and hows of nationalism. Although some questions remain, the public considers the writer an eminence in the theories of nation, and continue to quote his book."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["Anderson’s theory is extremely relevant and makes a very solid attempt at explaining the whys and hows of nationalism. Although some questions remain, the public considers the writer an eminence in the theories of nation, and continue to quote his book."]}]}
+  ]},
+"hobsbawm":{"type":"theory","tag":"THEORY",
+  "title":"Eric Hobsbawm","sub":"Nations and Nationalism Since 1780 (1990)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Eric Hobsbawm treats the modern nation as historically new rather than ancient or natural. Nationalism is presented as preceding the nation rather than simply awakening a nation that already existed. Nationalist narratives often describe nations as timeless communities whose existence stretches far into the past. Hobsbawm rejects that assumption. The nation is explained as a product of modern history, especially modern politics, state-building, and the large transformations that followed the late eighteenth century.",
+        "A central part of the theory is the argument that nations must be understood mainly in relation to the modern state. Language, ancestry, ethnicity, and culture may matter, but none of them are treated as sufficient on their own. What matters most is the political context in which states and nationalist movements begin trying to turn populations into nations. Nations are therefore made real through political processes rather than simply discovered as ancient communities that had always existed unchanged.",
+        "Another important part of the theory is the idea of popular proto-nationalism. Earlier forms of collective loyalty are treated as real and historically significant, but not as identical to modern nationalism. People could feel attached to religion, ruler, region, custom, or language long before modern nationalism fully developed. These earlier attachments, however, did not automatically create a nation in the modern political sense. Shared language or common background alone did not produce nationhood. This distinction allows earlier loyalties to be recognized without collapsing them into modern nationalism.",
+        "The theory also emphasizes that nationalism develops unevenly and usually does not begin with the mass population. National ideas often first appear among elites, educated groups, and political activists before they spread more widely. National consciousness is therefore not treated as something that automatically exists across an entire society from the beginning. It is built gradually through schools, public culture, administration, political movements, and other modern institutions. National identity is not simply found. It is organized, spread, and made meaningful through the structures of modern political life.",
+        "A major part of the theory is the critique of romantic or nationalist claims about antiquity. Nations are often described by nationalist movements as ancient, natural, and deeply rooted, but Hobsbawm treats many of these claims as historically exaggerated or politically useful. The nation is not presented as fake or meaningless. It is presented as a modern historical construction. Language illustrates this clearly. Shared language can matter greatly, but it does not automatically create a nation, and many nations developed before most people spoke a standardized national language in everyday life. Selected cultural features become politically important when nationalism turns them into markers of national identity.",
+        "The theory also links nationalism closely to modern mass politics. As states gained broader administrative power, stronger education systems, and greater cultural reach, they became more capable of shaping populations into national communities. Nationalism was then able to move beyond elite circles and become something experienced by ordinary people through schools, public rituals, political participation, and state symbols. The nation is therefore not treated as a spontaneous cultural fact. It is treated as a political formation made possible by modern institutions and the expansion of state power."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["The strong emphasis on the modern state and the constructed nature of nations can reduce attention to the force of older memories, symbols, and cultural attachments. This can make the theory less effective at explaining why nationalism often feels emotionally deep rather than only politically organized. The approach is strongest when explaining how nations are built, institutionalized, and spread, but it gives less weight than Smith to the historical and symbolic materials that many nationalist movements draw from."]}]}
+  ]},
+"smith":{"type":"theory","tag":"THEORY",
+  "title":"Anthony D. Smith","sub":"The Ethnic Origins of Nations (1986)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Anthony D. Smith argues against two common approaches to nations. One treats nations as ancient and natural communities that have always existed in roughly the same form. The other, especially modernist theory, treats nations as recent creations produced by modern developments such as capitalism, bureaucracy, industrialization, and mass education. Smith rejects both extremes. The nation is treated as a modern political form, but one that is usually built from much older ethnic communities. In this view, nations do not emerge out of nothing in the modern period. They develop out of earlier collective identities, cultural memories, and shared historical experiences.",
+        "A central part of the theory is the emphasis on myths, memories, symbols, and values. These are treated as the core cultural materials that give communities continuity over time. A population becomes more than a collection of people in the same place when it shares stories of origin, symbols of belonging, and values that define membership. These elements are what make ethnic communities durable and what later give nations emotional force. The nation is therefore not explained only as a state, a government, or a territorial unit. It is also a cultural community understood through remembered history and symbolic meaning.",
+        "Another major element of the theory is the relationship between older ethnic communities and modern nations. Ethnic communities and nations are not treated as identical. Modern nations are more political, more territorial, and more closely tied to mass participation. Even so, older ethnic communities often provide the cultural base from which modern nations develop. Nation-building is therefore usually not a process that begins from scratch. Nationalist movements often draw on earlier memories, myths of ancestry, heroic figures, ties to land, and stories of shared suffering, and then reshape these into a modern national identity.",
+        "The theory also explains why nations differ from one another even when they undergo similar forms of modernization. State-building, stronger administration, mass education, and modern political institutions matter, but they do not by themselves explain why national identities take different forms in different places. The explanation is found in the distinct cultural materials that each community carries from the past. Each nation draws from a different remembered history, symbolic inheritance, and sense of collective destiny. Modernity remains important, but historical memory is treated as equally important in shaping the character of national identity.",
+        "A further part of the theory concerns the emotional power of nationalism. Nations are presented as requiring more than political organization in order to endure. They also require a sense of historical depth and collective meaning. This is why nations so often center themselves around heroic leaders, sacred places, golden ages, historic homelands, or memories of collective suffering. These narratives give the nation moral and emotional significance. Nationalism becomes powerful because what is being defended is understood not just as a government, but as a people, a history, and a future that belong together."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["The emphasis on ethnic roots can reduce attention to the role of elites, states, schools, and institutions in actively shaping national identity in the present. National identities are not only inherited from the past. They are also taught, organized, institutionalized, and at times deliberately constructed. The theory can also be more difficult to apply in highly diverse societies without one strong shared ethnic core. In those cases, national identity may be built more around civic values, institutions, or political ideals than around a common ethnic past."]}]}
+  ]},
+"leadership":{"type":"theory","tag":"THEORY",
+  "title":"Benmira & Agboola","sub":"Evolution of Leadership Theory (2021)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Benmira and Agboola have a considerably shorter piece than Anderson, yet they manage to convey a message perfectly: leadership theory evolves, and this is reflected in how leaders are understood, and therefore, act. The authors explain that, as society grows larger and more complex, new ways to lead appear, and theory is developed after them. However, the conceptualization of what it entails to be a leader have also had their separate evolution, and Benmira and Agboola deal specifically with that: why are people leaders? What defines them?",
+        "The focal point for us is the first round of leadership theory: the “Great Man.” The article explains that, originally, leaders were understood to be born, not made. People had God-given traits that they were born with (although, we assume that, at the time, nature and nurture were often confused. This led to traits that had been developed in early childhood (which today we know are key in development) to be considered innate of the individual) that made them better at leadership. From other sources, we extract that some of these values align with historical understandings of masculinity, such as bravery, strength, unwavering commitment, and knowledge. Benmira and Agboola title this chapter of leadership theory as “Traits era,” as it was dominated by what experts assumed to be the traits of a leader.",
+        "Later on, Great Man theory would evolve into the eponymous “trait theory,” which realized these traits can be acquired (in adult life). Therefore, “The aim [now] was to identify the right combination of characteristics that make an effective leader and focus was on studying the mental, social and physical traits of leaders,” probably in hopes of developing a stable, exact course or guide to become a leader. However, as time passed and attempts were made, theorists began to realize that what defined leaders were not traits, but attitudes. Thus were born the “Behavioral theories,” that understood that leaders were mostly made through learning how leaders behave. Say, if they are steadfast, aggressive, or disciplined.",
+        "Benmira and Agboola then deal with situational theories — leaders are for specific situations to which they respond best — and modern, transactional and transformational theories — leaders either appeal to the emotions of their followers or prompt them to work through incentives, benefits, and punishments. They finally address the ultra-modern theories that are still developing today, where vertical leadership (that is, the leader has a group of people under them in the hierarchical chain) was replaced by more horizontal (that is, the leader is equal to their peers, and only stands out through their inclination to direct or supervise), individual types.",
+        "Ultimately, Benmira and Agboola are essential to our project, as they demarcate the eras of how leaders evolved and adapted. However, most important of all is their explanation of the Great Man theory, which we not only believe we are returning to today, but also believe still holds up in the collective mind when understanding leadership. Its definition and delineation is therefore essential."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["Leadership theory’s limitations in the context of our project lie in its focus on the individual leader rather than the structural conditions that enable or constrain them. The theory explains how leaders operate but is less equipped to explain why certain historical moments produce strongman figures while others do not. It also does not address how followers respond to leadership styles across different cultural and political contexts."]}]}
+  ]},
+"naitoros":{"type":"theory","tag":"THEORY",
+  "title":"Nai & Toros","sub":"The Peculiar Personality of Strongmen (2020)",
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["In “The Peculiar Personality of Strongmen: Comparing the Big Five and Dark Triad Traits of Autocrats and Non-Autocrats,” Alessandro Nai and Emre Toros research whether strongmen embody a psychologically distinct type of political leader, or whether their position of power could be filled by any ambitious, motivated politician. The authors find out, through 1,800 expert rating of 157 leaders across 81 elections between June 2016 and July 2019, that autocrats are distinguishable from non-autocrats on multiple personality characteristics. Nai and Toros observe that most prior work on democratic backsliding and the rise of strongmen is primarily focused on institutions, democratic stagnation, regime types, economic factors, and competitive elections, and the authors argue that scholars have neglected the personality of the individual. Thus, as it remains an underexamined factor, they focus on who, psychologically, the strongmen actually are.",
+        "Thus, as Nai and Toros argue that the personality of autocratic leaders may be the missing variable in the surge of strongmen leaders across the world, they employ two well-established psychological frameworks to test leaders’ personalities. The Big Five model that captures personality across five dimensions: “extraversion (sociability, energy, charisma), agreeableness (cooperative and pro-social behaviours, conflict avoidance and tolerance), conscientiousness (discipline, responsibility and a sense that life should be organized), emotional stability (calm, detachment, low emotional distress and anxiety), and openness (curiosity, a tendency to make new experiences)” and the Dark Triad, that captures distinct aversive traits of “narcissism (grandiosity, ego-reinforcement behaviours, tendency to seek attention and admiration), subclinical psychopathy (lack of remorse, insensitivity, impulsivity) and Machiavellianism (tendency to use manipulation and strategic behaviours).” Importantly, as the personality traits of autocrats are not public information, the authors use existing studies about the relationship between the Big Five and Dark Triad with authoritarianism and social dominance as a framework for understanding the tendencies of people who exhibit these traits. The use prior research that links Right-Wing Authoritarianism (RWA) and Social Dominance Orientation (SDO) to determine the relationship between the characteristics shown and behavior displayed. For instance, they find that RWA correlates negatively with openness, positively with conscientiousness, and SDO correlates negatively with agreeableness. However, most interesting, RWA is linked with the Dark Triad traits of psychopathy and Machiavellianism, which in part drives them to join extreme right violent movements advocating for racial ideology. Thus, from the prior literature on the public, Nai and Toros hypothesize that autocratic leaders will score lower on openness and agreeableness, higher on conscientiousness, and higher across the Dark Triad.",
+        "As research on the personalities of political elites is often scrutinized, in order to reduce bias and increase accuracy, Nai and Toros employ 1,800 expert scholars to evaluate each leader using the Ten Item Personality Inventory (TIPI) for the Big Five and the Dirty Dozen for the Dark Triad, rating all traits from a zero to four (0-4) scale. On average, 6.3 experts, which have extensive experience researching the political leader or the relevant field, evaluated each of the 157 political leaders. Nai and Toros acknowledge that the small scale sacrifices some validity, but they argue that as they are able to understand 157 leaders’ personality traits worldwide, it outweighs the limitations of slightly imprecise measurements.",
+        "The 14 leaders Nai and Toros classified as autocrats include Putin, Bolsonaro, Erdoğan, Orban, Duterte, Netanyahu, Modi, Salvini, Strache, Sargsyan, Babiš, Gruevski, and Vučič. The autocrats were classified independently based on political science and media consensus from all around the world.",
+        "On the Big Five, autocrats score significantly lower than non-autocrats on Agreeableness and Emotional stability, and slightly higher on extraversion. However, Conscientiousness and Openness do not differ significantly between autocrats and non-autocrats, which the authors find surprising, but theorize that both conscientiousness and Openness are traits that all politicians need for success, regardless of autocrat nature. On the Dark Triad, autocrats score significantly higher on Psychopathy, Narcissism, and Machiavellianism, with Trump scoring highest on Narcissism and Machiavellianism. Interestingly, the differences between autocrats and non-autocrats hold even when autocrats are compared to right-wing non-autocrats, which rules out that conservative ideology independently leads to lower Agreeableness and higher Dark Triad traits. In the autocrat group, the 14 leaders embody similar traits, but not to the same extent, as Trump scores lower than the autocrat average on Agreeableness, Conscientiousness, and Emotional stability, and higher on the Dark Triad traits."]}]},
+    {"label":"Limitations","sects":[{"h":null,"ps":["Ultimately, the study has limitations, as the data showing autocrats’ personality characteristics do not causally determine whether their psychological profile enabled their rise to power or whether the concentration and accumulation of power create one’s personality overtime. Additionally, the expert ratings, despite the large number, cannot entirely eliminate bias that could inflate the observed differences between autocrats and non-autocrats. However, for our project, the value of the theory is the separation of the individual and the structural conditions in which they operate that is usually used to explain the rise of autocrat leaders. Instead of emphasizing weak institutions, polarized electorate, or economic factors, Nai and Toros determine that the personality characteristics they identify is an important explanatory factor. For instance, low agreeableness predicts unwillingness to allow for opposition or dissent, high narcissism is central to the personalistic logic that strongmen embody, and Machiavellianism in part explains the strategic nature of creating nationalist frameworks against designated outgroups."]}]}
+  ]
+},
+"argentina":{"type":"case","tag":"CASE STUDY",
+  "title":"Argentina","sub":"The Evolution of Argentine Nationalism",
+  "timeline":[{"year":"1853","text":"First constitutional stability after the Unitarians vs. Federalists conflict. The political caste envisions the nation as a civic contract."},
+    {"year":"1870s-1930s","text":"Influx of immigrants. The “Romantic turn” among intellectual elites: the search for the “Argentine race” and an ethno-cultural base."},
+    {"year":"1929","text":"Economic crisis. New generation of revisionists argue liberal institutions are a foreign imposition; embrace Juan Manuel de Rosas as authentic national figure."},
+    {"year":"1945","text":"Perón rises to power, moves nationalism from elites to the masses. The working class becomes central to national identity."},
+    {"year":"1952","text":"Evita’s death becomes a moment of collective grieving for the Argentine people."},
+    {"year":"1955","text":"Perón is ousted. Dual-sided ideology solidifies into two nationalisms: the Right and the Left, both using revisionist tropes."},
+    {"year":"1976-1983","text":"Military coup d’état. The Dirty War. Both sides commit atrocities in the name of the true nation. The officialists defend the “Catholic national essence.”"},
+    {"year":"1983","text":"Return to democracy. Argentina’s nationalism shifts toward a multicultural embrace for democratic institutions and constitutional values."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Argentina is one of the most fascinating countries when it comes to the evolution of its nationalism. From very early on, the citizens of Argentina understood that it was essential to establish national cohesion in order to preserve the peace over such a large territorial extent. However, Argentine nationalism came with its struggles and quarries over what the best approach to it was. Argentina originally gained enough stability to plan as a nation in the year 1853, after a long fight between Unitarians and Federalists concluded. The political caste at the time envisioned the nation as a civic contract. Championed by Bartolomé Mitre or Domingo Faustino Sarmiento, this current understood the citizen as he who adheres to the 1853 Constitutional values; who embraces democracy, federalism, and other commitments with the land and society. No blood or soil was present, inspired by legalistic and European modernization projects.",
+        "However, the influx of immigrants between the 1870’s and the 1930’s signified a change in the nations’ understanding of itself. A new, “Romantic turn” occurred amongst the intellectual elite. Behind the fear of Argentinian culture being eroded away through the heterogenous arrivals, mostly from Europe, the nationalists began seeking the “Argentine race,” an ethno-cultural base in which to base what was considered a true local. They were looking for the soul of the soil, beginning first by the Gauchos of Spanish and Indigenous descent. The search for the immutable essence of Argentina led nowhere, of course, but did influence the rise of the nationalist right, which embraced revisionism.",
+        "As the country faced the 1929 crisis, a new generation of these revisionists began arguing that the liberal institutions Argentina had for so long accounted for were a foreign imposition (probably from imperialism and a wish to look like Spain and its neighbors), and that the true character of the Argentinian did not really match with these softer organizations. They believed Juan Manuel de Rosas, a renowned Federalist turned autocratic, was the truest representation of a fight for an organic, catholic, Spanish-speaking “ser nacional” (national being/person). Therefore, Argentina no longer prided itself in embracing constitutional values, but in defending its core principles of religious, linguistic, and, to some extent, racial factors.",
+        "This changed with Juan Domingo Perón, undoubtedly one of the most important figures in Argentinian history. He moved away from the elites, whom up until this point had been defining the nation, and returned the question to the populace. Perón brought the essentialist rhetoric of the time to the masses, and expanded the boundaries of the nation to the working class, of which he is still today the hero. He single-handedly replaced the multilateral possibilities of nationals with a two-sided coin; a “Manichean” philosophy: patria or antipatria (motherland or against the motherland). Nonetheless, in 1955, Perón was ousted, and the dual-sided ideology solidified into two nationalisms: the Right and the Left.",
+        "Both used the revisionist tropes of the 20’s and 30’s to make themselves look like the defenders of an authentic nation against a false, imperialist state. This clash obviously coincided with the apoége of the Cold War, and the influence of both Superpowers at the time (the U.S. and the U.S.S.R) is beyond argument. Still, this struggle was no longer a competition between policy but a battle for the survival of the national essence. This tight political and cultural rift divided the nation, and fueled intense political violence and insurgency by both groups attempting to get rid of the other in order to cleanse the nation.",
+        "The most evidently extreme example of this was the last that would ever come to pass: the 1976 to 1983 state coup d’état, when the military overthrew the government to fight against left-leaning insurgents. What ensued was a bloody campaign, in which both sides committed terrible atrocities in the name of the true nation. The officialists defended the “Catholic national essence” (antisemitism also ran rampant at this point, regardless of sides), a static identity that considered diversity a threat.",
+        "The military dictatorship marked the most important turning point in Argentinean history. To this day, most of our conceptions of unity through democracy come through the consciousness generated by it. Today, Argentina’s nationalism stands under a more heterogeneous understanding, with a huge embrace for democratic institutions and constitutional values (quite like in the early days), as well as human rights and equality."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]},
+"usa":{"type":"case","tag":"CASE STUDY",
+  "title":"United States","sub":"The MAGA Formation and Democratic Stress",
+  "timeline":[{"year":"1996","text":"Clinton wins reelection during a relatively stable period before the major post-9/11 turn in identity politics."},
+    {"year":"2001","text":"9/11 becomes a major turning point in national politics and public understandings of threat and belonging."},
+    {"year":"2004","text":"Bush wins reelection during the wars in Afghanistan and Iraq; national pride is higher and views of Americanness become more restrictive."},
+    {"year":"2016","text":"Trump wins the presidency and ushers in a more openly combative and identity-centered phase of politics."},
+    {"year":"2020","text":"The presidential election becomes a direct struggle over the nation’s identity, with both sides presenting the other as a threat to America’s true character."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["The United States has become much more nationalist in its politics because national identity has moved closer to the center of political conflict. Instead of politics being mainly about policy differences, more of it has turned into a fight over what America is, who belongs, and who gets to define the nation. That was already visible before 2020, but it became especially obvious in the years leading up to and during that election. The country did not suddenly become nationalist all at once. What happened instead was that older ideas about national pride, belonging, religion, and cultural identity started to matter more openly in public life. Politics became less about disagreement inside one shared national space and more about competing claims over the “real” America. That shift matters because it made national identity more emotionally charged, more exclusionary, and more directly tied to partisan politics.",
+        "A major turning point was the period after 9/11. In that setting, national pride increased sharply, but the boundaries of belonging also became tighter. Ideas about who counts as truly American became more restrictive between 1996 and 2004. More people said it was important to be born in the United States, to have lived there most of one’s life, and to be Christian. The change around Christianity is especially important because it shows that national identity was not only about citizenship or law. It was also becoming more culturally and symbolically narrow. The country still had a strong assimilationist idea of Americanness, but it also became more nativist at the same time. That means nationalism in the United States was not only growing as pride in the country. It was also growing as a stricter way of deciding who fully belongs inside the nation and who stands outside it.",
+        "The Trump years pushed these trends much further. His politics depended heavily on a sharp division between the “real” nation and those cast as threats to it. Immigration, race, religion, urban politics, the media, and political opponents all became tied into this broader struggle over national identity. Trump did not invent those tensions, but he made them much more visible and central. His political style was personal, aggressive, and built around constant conflict. That kind of politics made national identity feel less like a shared background and more like a weapon. It also helped turn political opposition into something deeper than normal disagreement. Opponents were not just wrong. They were framed as dangerous to the country itself. That is one of the clearest signs of nationalist politics becoming more intense, because the nation stops being a common space and becomes something one side claims to own more legitimately than the other.",
+        "By 2020, this had turned into a much deeper crisis over the meaning of the country. Both Biden and Trump framed the election as a struggle over America’s identity, but they did so in very different ways. Biden leaned more on a civic and inclusive picture of the nation tied to liberal values, while Trump leaned more on a narrower and more ethnic version tied to white American myths and symbols. What matters most is not just that they disagreed, but that both sides treated the stakes as national and existential. Each side cast the other as a threat to the nation’s true character. That helped push polarization to a different level. It also shows how nationalism in the United States became more powerful in recent politics. At the same time, there were also authoritarian-style tendencies in this period, especially in the way loyalty, media attacks, and leader-centered politics became more important. The United States did not become an outright authoritarian regime, but it did show how nationalist polarization can move democratic politics in a harsher and more dangerous direction."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]},
+"bosnia":{"type":"case","tag":"CASE STUDY",
+  "title":"Bosnia-Herzegovina","sub":"Ethnic Nationalism and Entrenched Division",
+  "timeline":[{"year":"1990","text":"First multi-party elections establish the major ethnic parties as the main actors in Bosnian politics."},
+    {"year":"1991","text":"As the Yugoslav crisis deepens, SDS leaves Bosnian institutions and Dodik joins in creating Republika Srpska."},
+    {"year":"1992-1995","text":"The war strengthens ethnic parties and helps them build de facto authoritarian control in the territories they hold."},
+    {"year":"1995","text":"The Dayton Peace Agreement ends the war and creates the postwar constitutional order."},
+    {"year":"1996","text":"First postwar elections help consolidate the power of the major ethnic parties."},
+    {"year":"1998","text":"Dodik and other more moderate Serb actors gain power in Republika Srpska with international backing."},
+    {"year":"2000","text":"Dodik goes into opposition while SNSD builds its structure further."},
+    {"year":"2002-2006","text":"SDS is weakened by sanctions and outside pressure, creating more room for SNSD."},
+    {"year":"2006","text":"Dodik returns to power and wins on a much more nationalist platform."},
+    {"year":"2010","text":"Dodik moves to the presidency of Republika Srpska."},
+    {"year":"2014","text":"Major protests target corruption, abuse of office, and political elites; some local and cantonal officials resign."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Bosnia has become strongly nationalist and more authoritarian because its politics are built around ethnic division and that structure has never really been broken. The country does not operate through one broadly shared political community. Instead, politics is organized around Bosniak, Serb, and Croat group competition, with each side often treating the state, the past, and the future in very different ways. That means political life is shaped less by ordinary left-right debate and more by constant arguments over identity, protection, and control. Bosnia’s problem is not simply that nationalism exists there. The deeper issue is that nationalism became part of the institutional structure of the state and has remained one of the main ways power is won and held. The result is a country that can look plural and democratic on paper, while still being deeply shaped by ethnic mistrust, elite control, and recurring nationalist mobilization.",
+        "The roots of that go back to the collapse of Yugoslavia and the first multi-party elections in 1990. The major ethnic parties were already central before the war, and the war only strengthened them further. During the conflict, those parties became not just political actors but the dominant forces in the territories they controlled. After the Dayton Peace Agreement ended the war, the system that followed did not remove ethnic politics from the center of power. Instead, it helped freeze it into place. The postwar order did not create ethnic nationalism from nothing, but it rewarded ethnic parties and made civic politics much harder to sustain. That is one of the main reasons Bosnia became so stuck. Competition never disappeared, but a lot of that competition happened inside separate ethnic political arenas rather than across one common national system. That kept division alive even when the country was no longer at war.",
+        "Republika Srpska and Milorad Dodik became especially important in showing how Bosnia also moved in a more authoritarian direction. Dodik first rose as a more moderate figure and was acceptable to international actors after the war, but once he returned to power in 2006 he increasingly relied on nationalist politics to stay there. His campaigns centered on resisting efforts to strengthen the Bosnian state, talking about possible secession, and symbolically reinforcing Republika Srpska. Over time he built tight control over Republika Srpska, including the media, and cultivated ties with Serbia and Russia. A major part of his rule was the ability to turn criticism of himself into criticism of the entity, which let him present himself as the defender of the nation rather than just a political leader. That is where nationalism and authoritarianism came together most clearly. National identity became a tool for maintaining power, limiting accountability, and keeping politics focused on threat and crisis instead of ordinary governance.",
+        "There have been important moments of public resistance, especially protests against corruption, abuse of office, and elite control. The protests in 2014 were especially important because they showed how much anger existed toward the political class and how badly many people wanted something outside the usual ethnic-party system. Some officials resigned, and there were short-term effects, but the larger structure held. That is part of what makes Bosnia such a strong example of entrenched nationalist and authoritarian politics. Even when public frustration becomes visible, it has been hard to transform that into lasting political change. The deeper system keeps reproducing itself through ethnic vetoes, institutional fragmentation, party patronage, and constant nationalist framing. Bosnia has therefore become not just a divided country, but a country where nationalist politics and authoritarian practices reinforce each other over and over again."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]},
+"turkey":{"type":"case","tag":"CASE STUDY",
+  "title":"Turkey","sub":"Erdoğan and the Architecture of Competitive Authoritarianism",
+  "timeline":[{"year":"2002","text":"AKP wins election. Initial framing explicitly democratic and pro-European."},
+    {"year":"2008-2010","text":"Ergenekon and Balyoz prosecutions. Military establishment prosecuted and weakened."},
+    {"year":"2010","text":"Constitutional Referendum reorganizes courts under government control."},
+    {"year":"2013","text":"Gezi Park protests. Erdogan responds with deadly force. December corruption investigations shut down."},
+    {"year":"2016","text":"Failed coup attempt. 100,000+ public sector employees fired. 3,500 judges dismissed."},
+    {"year":"2017","text":"Constitutional Referendum eliminates parliamentary system. Presidential system passed."},
+    {"year":"2020s","text":"Post-hegemonic moment. AKP loses Istanbul, Izmir, Ankara. Alliance with ultranationalist MHP deepens."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Turkey’s political transformation under Recep Tayyip Erdoğan and the Justice and Development Party (AKP) is fascinating because the same leader who arrived with genuine reformist democrats, passing EU accession reforms and governing within institutional constraints for almost a decade, and then methodically dismantling institutions, systematically shutting down independent media, and consolidating power. To accurately capture the Erdoğan government, Yilmaz and Bashirov created the concept of “Erdoganism,” a political regime that embodies four dimensions: electoral authoritarianism, neopatrimonialism, Islamism, and populism.",
+        "The AKP, founded in 2001 by the reformist wing of Turkey’s Islamist National Outlook Movement (MGH), which had been removed from government in 1997 by the Kemalist military, was a political party that rejected Kemalism and aimed to promote democracy and human rights. In 2002, after being elected, Erdoğan seemed to want to reform Turkey: he attempted to pass democratization reforms to strengthen democracy in Turkey and by 2005 had started official negotiations for accession into the EU. Tekdemir argues that from 2002–2010 the AKP functions as a counter-hegemonic actor, articulating the demands of the groups the Kemalist state had marginalized, and, through appealing to the everyman’s “desires, needs, expectations, and hopes,” assembled a broad coalition of multiple religions and ethnicities to destroy the functions of government from within. Erdoğan, according to Tekdemir, presented himself as a charismatic man of the people who was fit to transform the lives of everyday Turks and fight back against the establishment. He hijacked the support of marginalized voters with the promise of reform, and after the 2011 elections, which offered the AKP little constraints of the Kemalist bureaucracy and military, as it had a parliamentary majority for the third consecutive time.",
+        "Yilmaz and Bashirov describe the period from 2007–2011 as “capturing the state” as it used political reforms to weaken institutions and ensure power from within. The 2010 Constitutional Referendum reorganized the Constitutional court and High Council of Judges and Prosecutors to ensure they were under government surveillance and control. Additionally, the Ergenekon and Balyoz prosecutions between 2008 and 2011 that led to the termination of high-ranking military generals almost entirely eliminated the military’s check on executive power. Beyond weakening and capturing government institutions, as a result of the Ergenekon and Balyoz cases, the AKP began jailing journalists, and by 2012, held more journalists in prison than any country in the world.",
+        "Additionally, Yilmaz and Bashirov illustrate the neopatrimonial regime that is based on the “rationally driven exchange of services, when a patron buys the loyalty of a client in exchange for protection of client’s interests.” Thus, the AKP distributed welfare to districts that voted for the party and punished those that did not, state sponsored contracts were granted to businesses connected to the regime, and importantly, through the privatization and redistribution of rents, brought the conservative, nationalist, poor AKP supporters “to the centre and elevated them to the new bourgeoisie.” TURGEV, created by Erdoğan in 1996, doesn’t pay taxes and collects donations from businesses and wealthy individuals who want favorable government contracts. Thus, as Erdoğan consolidated power, loyalty to the regime and access to economic opportunity and resources became indistinguishable.",
+        "Erdoğan built his political identity by siding with the “victims” that were politically and economically excluded and promised to challenge the establishment on their behalf. He sided with the “black Turks,” and framed himself as one of them, as he was from a poor neighborhood in Istanbul and had been imprisoned at the hands of the corrupt state. He didn’t just criticize his opponents, but as many autocrats do, delegitimized them by accusing them of corruption, foreign interference, treason, and hate, demonstrating his disagreement with normal democratic competition. Thus, during the 2013 Gezi protests that resented the “aggressive and dominant political style” of the Erdoğan government, he characterized the protesters as foreign conspiracy and responded with deadly force, killing 8 and wounding hundreds.",
+        "During the December 2013 corruption investigations that implicated Bilal Erdoğan and three cabinet ministers, Erdoğan shut the investigations down, removed the prosecutors, arrested the police officers in charge of the case, claimed the Gülen movement had orchestrated a “judicial coup,” and closed the case. In 2015, after the failure of negotiations with the pro-Kurdish Peoples’ Democratic Party (HDP) and the terrorist group Kurdistan Workers’ Party (PKK), and the HDP’s electoral success, Erdoğan allied with the far-right, ultranationalist Nationalist Movement Party (MHP), which led to the institutionalization of Turkish nationalist state ideology. Additionally, after the July 2016 failed coup, Erdoğan justified dismissing anyone who was part of the Gülen movement or critical of the Erdoğan government, and fired over 100,000 public sector employees within months, including 3,500 judges. Thus, all fired employees were replaced with loyalists, there were no independent courts, no independent media, and no opposition parties. The 2017 Constitutional Referendum eliminated Turkey’s parliamentary system and replaced it with a presidential system, providing Erdoğan full executive authority, the ability to appoint and dismiss ministers directly, and prevented parliament from controlling government.",
+        "By the early 2020s, Erdoğan’s rule had entered what Tekdemir describes as a post-hegemonic moment in which the AKP maintained control but lost large sectors of the population that had sustained its electoral success. The coalition of conservatives, Kurds, liberals, religious minorities, and small business owners had long fractured, and the AKP lost elections in Istanbul, Izmir, and Ankara. The AKP, to sustain control, strengthened its alliance with the ultranationalist MHP and created a narrow, nationalist definition of “us” versus “them” based on Turkish ethnicity, Sunni-Hanafi Islam, and Turkish language. Those who opposed the regime, mainly Kurds, Alevis, and secular Turks, were treated as traitors, separatists, and foreign agents, subject to government control and arrest. Thus, the Erdoğan government no longer has a majority or even broad political base, but maintains enough institutional, electoral, and media control to persist."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]
+},
+"israel":{"type":"case","tag":"CASE STUDY",
+  "title":"Israel","sub":"Zionism, State-Building, and the Oldest Nationalism",
+  "timeline":[{"year":"c. 1000 BCE","text":"The two Kingdoms of Israel and Judah merge. Politicians create the story of Exodus as a common creation myth for national unity."},
+    {"year":"70 CE","text":"Roman expulsion of Jews from the land following a revolt. The diaspora begins, spreading Jews across the globe."},
+    {"year":"1870s","text":"Zionism is born. Theodor Herzl, after witnessing the Dreyfus Affair, concludes that Jews will never attain true inclusion in European society."},
+    {"year":"1897","text":"First Zionist Congress in Basel. Pogroms in the Russian Empire accelerate immigration to the Land of Israel."},
+    {"year":"Early 1900s","text":"Labor Zionism combines Herzl’s ideas with nationalist socialism. Kibbutzim established. Infrastructure built with private capital."},
+    {"year":"1917","text":"Balfour Declaration. British support for a Jewish homeland."},
+    {"year":"1947","text":"UN Partition Plan."},
+    {"year":"1948","text":"Israeli independence declared. The pre-state powers transition into the apparatus of the state."},
+    {"year":"1967","text":"Six Day War. Occupation of West Bank and Gaza. Evolutionary shifts between religious and secular Zionists."},
+    {"year":"2023","text":"Netanyahu’s judicial reform attempt triggers the largest protest movement in Israeli history. October 7th Hamas invasion. Israeli military operation in Gaza."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Israel has one of the oldest nationalisms in history. For 2000 years, the Jewish people have felt a sense of connection to a territory they did not control: the Land of Israel. It was only recently — in 1948 — that the State of Israel would gain independence, even if, for decades prior, there had been efforts to return to the Jews’ homeland. The story of Israel’s nationalism technically begins with the Exodus from Egypt. According to some historians, the Land of Israel was originally inhabited by two Kingdoms (Israel and Judah) that eventually merged. Politicians at the time feared separation and civil unrest, so they created the story of Exodus (where the Ancient Israelites escaped slavery in Egypt) as a common creation myth for the citizenry to refer to, and understand each other as one people.",
+        "From there onward, there was a common mindset of unity within the newly created Jewish people, that would eventually be conquered by the Romans. In the year 70 A.D., after a Jewish revolt, the overlords would expel them from the land. This prompted the spread of Jews all over the globe — from the coasts of Portugal to the Iranian cities — that would also leave them homeland-less for the better part of the 1st and 2nd millennium A.D.",
+        "This would all change with Zionism, and a renewed wave of persecutions in Europe. Zionism was born in the 1870’s. Its main proponent was Theodor Hertzl, a German Jewish reporter that, after witnessing the Dreyfus Affair (where Captain Alfred Dreyfus was wrongly convicted of treason by the French military despite no evidence to convict him at all), slowly came to the realization that Jews would never attain true inclusion in society. There would always be an excuse in a society to persecute them, and therefore, following the trend of nation-states that were beginning to appear around the world, a Jewish state should exist for Jews to be able to protect and defend themselves from antisemitism.",
+        "Labor Zionism combined Hertzl’s ideas with “nationalist socialism,” where universal egalitarian ideals were second place to the goal of nation-building; that is, it entailed sacrifice and unequal tasks, with its followers’ understanding that it would eventually contribute to a better outcome. All of these groups that moved and settled slowly created a semi-national identity within the land. Besides the ancestral relationship with Israel as a sacred land, a new sort of movement was beginning to emerge. The settlers would group up in militias, political parties, and other institutions that would eventually evolve into official organizations within the State of Israel.",
+        "During the pre-state era, the labor movement utilized private capital from influential Jews in Europe to build up infrastructure and establish the aforementioned organizations to consolidate a claim to the land. As this movement sought to secure dominance and forge some much needed alliances with middle-class non-Zionists and religious groups, Labor leaders began making some ideological adjustments. They muted their maximalist territorial claims (that originally extended past the Jordan river), which unintendedly officialized the current borders of the State. They also softened up on socialism and secularism, making short-term religious concessions to maintain the political hegemony, which led to a religious entrenching in the public domain.",
+        "The war of 1967 mutated the borders of the state, and came much closer to fulfilling the original yet revised requests of the Labor movement. It also had further implications for the ideological landscape, since it triggered evolutionary shifts between religious and secular Zionists. For the former, a new vanguard inverted the movement’s priorities, which now began to focus on the imperative of controlling and settling biblically Jewish land. This shift eventually led radical factions to delegitimize the state whenever it ceded territory for peace purposes, which culminated in violent resistance and a growing alignment with Ultra-Orthodox isolationism.",
+        "Today, Israeli nationalism is driven by two key factors: the understanding of the uniqueness of the State of Israel and the politicians that govern it. For the former, most of the Zionist movement understands that this is the first time in 2000 years that the Land of Israel is governed by Jews. That the people have returned to their ancestral homeland. Therefore, a lot of pride should derive from this, as we are some of the first generations to witness this, and everyone should make an effort to keep it. It took the people of Israel two millennia to return, so everyone living there today should contribute their grain of sand to honor ancestors and to be able to remain.",
+        "Today, another problem arises: anti-Zionism. After October 7th, 2023, when Hamas brutally invaded Israel, and every day since, when Israel launched its deadly military operation in the Gaza Strip, a strong movement both inside and outside of Israel has gained much traction. Anti-Zionism occurs sometimes through the faulty understanding of Zionism as a violent political movement, but sometimes legitimately as a theory that excludes other national groups, namely Muslim Arabs in the region. However, anti-Zionism worldwide has seen itself mixed with purer antisemitism, creating a chaotic landscape of hatred, violence, and refusal to cooperate from both sides. An anti-nationalist movement has never had so much influence, which makes Israel’s case particularly remarkable."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]},
+"zimbabwe":{"type":"case","tag":"CASE STUDY",
+  "title":"Zimbabwe","sub":"Mugabe, Liberation Mythology, and the Collapse of Post-Colonial Governance",
+  "timeline":[{"year":"1963","text":"ZANU-ZAPU split. Division of nationalist elites into patriots versus dissidents."},
+    {"year":"1979","text":"Lancaster House Negotiations. Patriotic Front bargains from strongest position."},
+    {"year":"1980","text":"Independence. ZANU-PF wins 57 seats. Mugabe proclaims reconciliation."},
+    {"year":"1982-1987","text":"Gukurahundi: 20,000 Ndebele-speaking civilians massacred in Matabeleland."},
+    {"year":"1987","text":"Unity Accord. Nkomo surrenders PF-ZAPU. Mugabe assumes executive presidency."},
+    {"year":"2000","text":"Constitutional referendum defeated. Fast Track Land Reform begins. Third Chimurenga framing."},
+    {"year":"2008","text":"Hyperinflation peaks. Election fraud. MDC candidate forced to withdraw under violence."},
+    {"year":"2017","text":"Military coup removes Mugabe. Mnangagwa assumes presidency. Mugabeism without Mugabe."}],
+  "tabs":[
+    {"label":"Summary","sects":[{"h":null,"ps":["Zimbabwe’s postcolonial nationalism under Robert Mugabe was not a transition from colonial rule to democratic sovereignty, but the consolidation of a liberation movement into an authoritarian state. Mugabe’s exclusionary ideology that lasted almost four decades was a continuation of the Zimbabwe African National Union – Patriotic Front (ZANU-PF) liberation movement decades before he achieved majority rule. The factionalism that split the Zimbabwe African People’s Union (ZAPU), led by Joshua Nkomo, and Zimbabwe African National Union (ZANU) in 1963, and the intense competition among nationalist elites over who would govern post-colonial Zimbabwe, creating a political environment around the division of all actors into patriots, puppets, and dissidents. Those who aligned with ZANU-PF’s liberation struggles were patriots, those who did not were sell-outs, enemies of the people, imperialists, and traitors. The division, initially created in exile camps and the bush war of the 1970s, became the foundation for post-colonial Zimbabwean politics.",
+        "Mugabe, after the assassination of Herbert Chitepo, an early ZANU member, and a prison coup against Ndabaningi Sithole, the ZANU founder, assumed leadership of the organization. The liberation war he prosecuted from bases in Mozambique provided his military faction credibility and internal recognition that other Zimbabwean nationalists who signed the 1978 Internal Settlement with Ian Smith (President of Rhodesia) could not compete with. The Patriotic Front’s control of the Zimbabwe African National Liberation Army (ZANLA) the military wing of ZANU and Zimbabwe’s People’s Revolutionary Army (ZIPRA) the military wing of ZAPU, support of the Organization of African Unity (OAU), Cuba, and the Soviet Union provided Mugabe and Nkomo the strongest bargaining position during the Lancaster House Negotiations in 1979. In February of 1980, Zimbabwe was independent, and ZANU-PF won 57 seats in the independence elections. However, the struggle for that independence just began.",
+        "Immediately after being elected, despite Mugabe’s proclamation of reconciliation and the creation of the Government of National Unity that included Nkomo’s PF-ZAPU, ZANU-PF created what J. Kriger calls a “party-nation and party-state,” in which the party’s guerilla wing, ZANLA, was the authentic foundation of liberation and the state, while PF-ZAPU and its military wing ZIPRA were delegitimized. The state used ZANLA party songs, symbols, and slogans rather than traditional party politics. By 1982, after discovering caches of arms on PF-ZAPU owned properties near Bulawayo, Nkomo was dismissed from government, ZIPRA commanders Dumiso Dabengwa and Lookout Masuku were arrested, and PF-ZAPU was effectively banned. Mugabe’s rhetoric became increasingly hostile toward PF-ZAPU members as well as Ndebele-speaking individuals, and led to the Gukurahundi, the deployment of North Korean-trained Fifth Brigade in Matabeleland and Midlands region from 1983–1987 to suppress armed dissidents, but in reality, was the systematic massacre of 20,000 Ndebele-speaking civilians who supported Nkomo and PF-ZAPU. The Mugabe government demonized the PF-ZAPU and minimized their role in fighting for liberation but glorified the ZANU-PF as the true patriots. Civilians without ZANU-PF party cards were killed. The Gukurahundi ended through the Unity Accord of December 1987, in which Nkomo surrendered the independence of PF-ZAPU and assumed position of Vice President of Zimbabwe. In the same year, Mugabe consolidated power by consolidating head of state, commander in chief, and head of government into executive presidency, which he assumed. As executive president, he could run for unlimited terms, declare martial law, and dissolve parliament.",
+        "Mugabe sustained power through brutal violence, but also, as soon as Zimbabwe became independent, he manufactured a political identity that protected him from legitimate opposition by fusing his person with the spiritual and ancestral authority of the nation of Zimbabwe. Through The Names Alteration Act of 1983, Mugabe positioned himself alongside Nehanda, Kaguvi, Chaminuka, and Munhumutapa dynasty, the spirits and pre-colonial kings that led African resistance to colonialism and whose authority, in the Shona religion, flowed from the ancestors and remained active through successors. Mugabe renamed government buildings after pre-colonial heroes to demonstrate he was the divine, natural heir. Mugabe’s street intersected those names for Nehanda and Kaguvi in Harare’s central business district, to illustrate that the spirit mediums had blessed the liberation struggle, and the liberation struggle had produced Mugabe. So, to oppose Mugabe was to oppose the ancestors. ZANU-PF supporters sang songs of praise calling him their ancestor and demi-god, cabinet ministers knelt before him in public, and his longevity in office was, by many, interpreted as evidence of his ancestral approval. Mugabe constructed his sacred identity through independence iconography, political ritual, the placement of his name among deities, and coercion. Thus, the executive office was out of the reach of conventional democratic challenge as to challenge Mugabe was a violation of ancestors and tradition.",
+        "By the late 1990s the nationalist consensus that allowed ZANU-PF to consolidate power and sustain dominance began to crumble as former liberation fighters from ZANLA and ZIPRA, who were unemployed, poor, and felt unfairly excluded from the benefits, in 1997, occupied farms and demanded compensation. Mugabe’s government, already under intense economic strain due to military intervention in the Democratic Republic of Congo, granted large payout which caused major economic shock. In February 2000, when a constitutional referendum that would have entirely consolidated Mugabe’s power was defeated, representing the first electoral setback since independence and the growing influence of the Movement for Democratic Change (MDC), the regime quickly and violently seized white-owned commercial farms. Mugabe portrayed the killing of white farmers as the Third Chimurenga, the final period of a chain of resistance that had begun with Nehanda and had continued through the liberation war. The land reform was a response to colonial land injustice and a nationalist mobilization strategy to capture the political momentum ZANU-PF had lost. Ndlovu-Gatsheni illustrates how the ZANU-PF framed the MDC as a British puppet organization attempting to recolonize Zimbabwe, using the same rhetoric of patriots versus sell-outs that had been instrumental in the liberation war period. Liberation war credentials were a necessary qualification for leadership, and the military defined the presidency as a position only for those with guerrilla backgrounds, clearly directed at MDC’s Morgan Tsvangirai. The economic consequences due to the killing and land seizures caused agricultural output to stop, foreign investment retreated, hyperinflation killed all formal employment, and Zimbabwe transitioned from the “breadbasket” of Southern Africa into a nation of “beggars and vendors.”",
+        "The 2017 military coup that removed Mugabe did not break the structure as Emmerson Mnangagwa, who was Mugabe’s Security Chief and Minister of Defense throughout the regime’s most brutal crackdowns on dissidents, assumed the presidency through the same military that sustained Mugabe’s rule. Mnangagwa’s rule is similarly self-serving and is “Mugabeism without Mugabe,” with the same militarized governance, ZANU-PF extraction of natural resources, and militant nationalism."]}]},
+    {"label":"Timeline","sects":[{"h":null,"ps":["The political timeline is displayed above."]}]}
+  ]
+},
+"j1":{"type":"junction","tag":"JUNCTION",
+  "title":"Imagined Communities & Print Culture","sub":"Anderson + Hobsbawm → Argentina, Israel",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Argentina — Anderson","ps":["The “imagined community” that sparks from the unity of several groups of both locals and migrants in the country is a show that Benedict Anderson also has a say in the issue. His theories of print culture’s influence see its practical reflections in Argentina, which grew from a mere Spanish colony into its own identity as a young nation."]},
+      {"h":"Argentina — Hobsbawm","ps":["Eric Hobsbawm deals with this in depth with his “invention of tradition,” where he argues that nationalism, as a modern phenomenon, is a top-down project of the state utilizing education, histories they deem official, and public rituals they endorse to create a sense of belonging and shared community among a disparate population. Argentina saw this early on, with characters like D.F. Sarmiento leaning heavily on the education system to teach a national identity to the generations to come. Hobsbawm predicts in his theory the Argentine effort to define citizenship as a contractual relationship instead of an ancestral one."]},
+      {"h":"Israel — Anderson","ps":["Anderson provides important details to the story of Israel. Theodor Hertzl, through his multiple attempts at sparking a nationalist sentiment amongst diaspora Jews, ended up forming an imagined community: previously, Jews around the world were tied by naught but religion. They all yearned for a return to Israel, but it was only until the 19th century when the idea of a collective nation began to appear. Slowly, the diaspora connected over the dream of establishing a homeland, something thought previously impossible."]},
+      {"h":"Israel — Hobsbawm","ps":["The idea that ancient politicians created the story of Exodus to promote unity perfectly ties to Hobsbawm’s concept of “invented traditions,” where elites manufacture historical continuity and symbols to artificially create national cohesion. By erasing the distinct identities of the two Kingdoms, and the invigoration of the 2000 years that preceded exile, the modern state of Israel has managed to erect a unified nationalism by Hobsbawm’s logic."]}]}]},
+"j2":{"type":"junction","tag":"JUNCTION",
+  "title":"Ethnic Core & Territorial Belonging","sub":"Smith → Bosnia, Turkey, Israel, Zimbabwe, USA",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Bosnia","ps":["Bosnia connects strongly to Smith because Bosnian politics is deeply shaped by ethnic memory, territorial belonging, and competing historical narratives carried by different communities. Smith’s theory is based on the idea that nations are built out of older ethnies and continue to draw power from myths, symbols, and memories, and that is visible in Bosnia’s Bosniak, Serb, and Croat political divisions. The country does not revolve around one shared national story, but around several competing ones, each tied to its own sense of history, community, and territory. The connection is strong because Bosnia shows how inherited ethnic identities can remain politically powerful in modern institutions and continue to organize conflict long after the formal end of war."]},
+      {"h":"Turkey","ps":["Turkey connects directly to Smith because Smith explicitly describes Ottoman Turkey in 1908 as a case where conflict between state loyalty and ethnic solidarity produced a renewal nationalism. In his explanation, Turkish nationalism emerged through the political remaking of an older ethnic core and the refashioning of inherited identity into a modern nation. Smith also argues that many later states were structured around ethnic cores, and he names Turkey as one of those cases. The connection is strong because Turkey shows exactly the kind of continuity Smith emphasizes, where modern nationalism grows out of older ethnic materials rather than being created from nothing."]},
+      {"h":"Israel","ps":["Israel has one of the clearest connections to Smith’s theory because Smith places great importance on homelands, sacred territory, ancestry, myths of return, and historical memory in the making of nations. The Israeli case fits that explanation very directly because national identity is closely tied to land, sacred history, and the idea of historical return to an ancestral homeland. Smith’s discussion of Zionism makes this connection especially strong, since he treats Jerusalem and the homeland as places embedded in memory and collective identity rather than just as territory. The connection is therefore strong because Israel shows how nationalism can be built around sacred space, remembered ancestry, and a long historical narrative carried across generations."]},
+      {"h":"Zimbabwe","ps":["Zimbabwe connects strongly to Smith because Smith directly uses it to explain how modern nations can be built around ethnic cores, historical symbolism, and the political meaning of territory. He treats Zimbabwe as a case where nationalism is tied to a dominant ethnie and to symbolic claims about land, history, and collective identity. He also points to tension between dominant cores and minorities, showing how nationalism can organize the state around one central community while creating resistance from others. The connection is strong because Zimbabwe illustrates Smith’s main argument that modern nations continue to draw power from inherited ethnic memories, symbolic history, and territorial meaning."]},
+      {"h":"United States","ps":["The United States connects strongly to Smith’s Theory because Smith explains nationalism as something shaped not just by modern political institutions, but by older myths, memories, symbols, and cultural boundaries. In the American case, national identity is often defined through deeper symbolic ideas about who counts as truly American, including religion, heritage, and cultural belonging, rather than through citizenship alone. That is especially clear in periods of crisis, when the boundaries of belonging become more restrictive and national identity becomes tied to a more emotionally charged cultural story. The connection to Smith is strong because the United States shows how a modern nation can still rely heavily on symbolic and historical meanings of belonging."]}]}]},
+"j3":{"type":"junction","tag":"JUNCTION",
+  "title":"Selective Memory & Invented Tradition","sub":"Hobsbawm + Renan → Turkey, Zimbabwe, USA, Israel",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Turkey","ps":["Renan argues that nations are built on shared memory, but also on shared forgetting, and Erdoğan’s management of what Turkey “remembers” is political manipulation. The AKP’s nationalist movement used Ottoman history as a source of civilization pride and authority, while casting the Kemalist rule as an interruption of Turkey’s true identity. Erdoğan framed the secular country Atatürk built that had defined Turkish identity for eighty years as an imposition by a Western elite on a Muslim majority. Erdoğan selectively constructed collective memory, not the discovery of a pre-existing nation, but the strategic creation of a particular past organized to serve the present political goals."]},
+      {"h":"Zimbabwe","ps":["Mugabe constructed Zimbabwean national identity after 1980 through the mechanisms Renan illustrates. Participation in the liberation war, the founding sacrifice of the nation, especially on the ZANU-PF side, was the primary distinction between patriots and sell-outs. Mugabe’s government created alternate accounts of the fight for liberation by underplaying the contributions of ZAPU and completely writing out the Ndebele populations role. The Gukurahundi massacres, which killed 20,000 Ndebele-speaking civilians were subject to the collective forgetting that Renan describes, as it was suppressed and never acknowledged. Furthermore, through naming government buildings and streets after spiritual mediums, Mugabe ensured that ZANU-PF’s version of Zimbabwean history was literally built into the city."]},
+      {"h":"United States","ps":["Renan’s theory of nations is clearly illustrated through the formation of the MAGA movement as an invocation of selective national memory, organized around a deeply felt lost. The slogan “Make America Great Again” invokes a prior greatness, a period when the United States was flourishing, that aligns with Renan’s theory that a shared legacy of sacrifice and achievement gives citizens a sense of collective identity. Also, the slogan illustrates that some version of American life, its demographics, culture, economy, religion, and sense of self has been displaced by foreigners, elites, and greedy politicians. That follows Renan’s logic in which national pride is created and maintained through collective mourning and a real obligation to restore what has been lost. Even if little of Trump’s rhetoric is true, the manufactured memory shared by tens of millions of Americans, and the promise the greatness MAGA will recover, leads citizens to wholeheartedly believe the sentiment."]},
+      {"h":"Israel","ps":["The historical narrative of Israeli nationalism is intimately tied with the theoretical frameworks of Eric Hobsbawm and Ernest Renan by highlighting the conscious construction of a unifying origin story. The idea that ancient politicians created the story of Exodus to promote unity perfectly ties to Hobsbawm’s concept of “invented traditions,” where elites manufacture historical continuity and symbols to artificially create national cohesion. This intention also channels Renan’s famous idea that getting one’s history wrong and actively forgetting past division is an essential requirement for the making of a nation. By erasing the distinct identities of the two Kingdoms, and the invigoration of the 2000 years that preceded exile, the modern state of Israel has managed to erect a unified nationalism by Renan’s and Hobsbawm’s logic."]}]}]},
+"j4":{"type":"junction","tag":"JUNCTION",
+  "title":"Shared Suffering as National Bond","sub":"Renan → Argentina, Israel, Bosnia",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Argentina","ps":["Argentina’s nationalism, Peronism, is organized around the memory of sacrifice. Peronism, in the 1940s, was sustained by including those who had been excluded from the nations prosperity and who suffered greatly into the new national identity. Perón positioned himself as the leader of the excluded, and Evita’s death in 1952 became a moment of collective grieving for the Argentine people. Renan argues that collective mourning unites people more than shared triumph. Interestingly, Milei, who is an outspoken critic of Peronism’s economic and political consequences, further demonstrates that what a nation chooses to remember as good or bad is actively contested."]},
+      {"h":"Israel","ps":["Israeli national identity is an explicitly constructed narrative that tracks with Renan’s theory. The Holocaust, an instance of shared suffering that united people more than shared triumph, is institutionalized in law, education, and national identity. The founding of the Israeli state by those fleeing Europe after the end of World War II, connected by liberation but also large-scale suffering, is the daily plebiscite that in part sustains the nation."]},
+      {"h":"Bosnia","ps":["The case of Bosnia reflects Renan’s theory of collective forgetting, as the atrocities incurred during fall of Yugoslavia were suppressed under Tito’s government through suppression of the violence between Serbs, Croats, and Bosniaks in WWII. However, underlying memories were not erased and were able to be mobilized. As Renan states that citizens must forget violence that created the nation, in Yugoslavia, that collective forgetting was artificial, which led to suppressed memories that erupted with catastrophic force. The Bosnian state has been unable to construct a shared national identity because the three constituents of people remember the 1990s so differently, which makes Renan’s daily plebiscite seemingly impossible to achieve."]}]}]},
+
+"j6":{"type":"junction","tag":"JUNCTION",
+  "title":"Dark Triad in Power","sub":"Nai & Toros → Turkey, USA, Israel",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Turkey","ps":["Nai and Toros’ connect to the Erdoğan case as he is one of the 14 autocrats in their dataset, rated by over 1,800 experts on the same personality metric applied to all 157 leaders. The profile of Erdoğan’s personality from their analysis, significantly lower agreeableness and emotional stability combined with elevated Dark Triad, specifically psychopathy, scores, is consistent with his behavioral patterns across the sources: the unwillingness to accept conventional institutional constraints, the treatment of corruption investigations as personal attacks rather than rule of law processes, the escalation from democratic political competition to warfare against opponents, and the construction of a cult of personality in which Erdoğan is fused with the future of the Turkish nation. Although one cannot prove that these traits are the primary explanatory factor in Erdoğan’s authoritarian trajectory, or whether it is better explained by other conditions, the personality framework illustrates why, when the institutional constraints were removed, he consolidated power the specific way he did. He is maximally personalistic, intolerant of opposition, reactive and unstable, willing to justify unethical behavior, and retaliatory."]},
+      {"h":"United States","ps":["Donald Trump is extensively analyzed in Nai and Toros’ dataset, where he is an extreme outlier, even within the autocratic group. He scores lower than the autocrat average on agreeableness, conscientiousness, and emotional stability, and higher on all three Dark Triad traits, with the highest narcissism score of all 157 leaders analyzed at 3.91 out of 4. The authors note that Donald Trump is the leader whose personality profile diverges the most not just from non-autocrats, but from other autocrats. His low agreeableness and high psychopathy are demonstrated by his systematic refusal to accept institutional constraints, his dismissal of two impeachments as political persecution rather than accountability, and his characterization of the independent judicial system, the independent media, and career civil servants as enemies of the people. Trump displays high levels of narcissism through the personalistic logic of MAGA, which is organized around one man whose real electoral losses are fraudulent and court cases against him are politically motivated. Nai and Toros posit that high narcissism and psychopathy increase the likelihood of tolerating unethical behavior and putting political survival over effective policy, and Trump’s two terms demonstrate that. The American case is particularly interesting because American democracy was designed to constrain leaders like Trump, and the degree to which the constraints hold or fail, tests the relationship between personality and institutional that Nai and Toros test."]},
+      {"h":"Israel","ps":["Benjamin Netanyahu is one of the 14 autocratic leaders in Nai and Toros’ dataset with low agreeableness and high Machiavellian scores, both of which are reflected in his political survival through fragmentation of opponents, deliberate insulation from prosecution, and deliberate escalation of war when his domestic support declines. Netanyahu was indicted in corruption charges in 2019 as Prime Minister and, rather than stepping down, framed the trail as politically motivated by the elite against the people, and governed through four election cycles. His high psychopathy score leads him to pursue political outcomes at high cost, for instance, in 2023, he sought to remove the Supreme Court’s power to strike down legislation, which led to massive protests. Thus, Netanyahu embodies the prioritization of political survival that Nai and Toros associate with the Dark Triad. Netanyahu, who operates in a competitive parliamentary system, uses institutional erosion and manipulation rather than outright capture of institutions."]}]}]},
+"j7":{"type":"junction","tag":"JUNCTION",
+  "title":"Nationalism & Political Violence","sub":"Smith + Renan → Bosnia, Zimbabwe, Argentina",
+  "tabs":[{"label":"Analysis","sects":[{"h":"Bosnia — Smith","ps":["Bosnia connects strongly to Smith because Bosnian politics is deeply shaped by ethnic memory, territorial belonging, and competing historical narratives carried by different communities. Smith’s theory is based on the idea that nations are built out of older ethnies and continue to draw power from myths, symbols, and memories, and that is visible in Bosnia’s Bosniak, Serb, and Croat political divisions. The country does not revolve around one shared national story, but around several competing ones, each tied to its own sense of history, community, and territory."]},
+      {"h":"Bosnia — Renan","ps":["The case of Bosnia reflects Renan’s theory of collective forgetting, as the atrocities incurred during fall of Yugoslavia were suppressed under Tito’s government through suppression of the violence between Serbs, Croats, and Bosniaks in WWII. However, underlying memories were not erased and were able to be mobilized. As Renan states that citizens must forget violence that created the nation, in Yugoslavia, that collective forgetting was artificial, which led to suppressed memories that erupted with catastrophic force."]},
+      {"h":"Zimbabwe — Smith","ps":["Zimbabwe connects strongly to Smith because Smith directly uses it to explain how modern nations can be built around ethnic cores, historical symbolism, and the political meaning of territory. He treats Zimbabwe as a case where nationalism is tied to a dominant ethnie and to symbolic claims about land, history, and collective identity. He also points to tension between dominant cores and minorities, showing how nationalism can organize the state around one central community while creating resistance from others."]},
+      {"h":"Zimbabwe — Renan","ps":["Mugabe constructed Zimbabwean national identity after 1980 through the mechanisms Renan illustrates. Participation in the liberation war, the founding sacrifice of the nation, especially on the ZANU-PF side, was the primary distinction between patriots and sell-outs. Mugabe’s government created alternate accounts of the fight for liberation by underplaying the contributions of ZAPU and completely writing out the Ndebele populations role. The Gukurahundi massacres, which killed 20,000 Ndebele-speaking civilians were subject to the collective forgetting that Renan describes, as it was suppressed and never acknowledged."]},
+      {"h":"Argentina — Smith","ps":["The “Romantic turn” Argentina experienced, which began looking for a racial national being, is intimately reflected in Anthony Smith, who argues that nations are not merely modern inventions, but often rooted in older ethnic cores; exactly what the elites looked for. While our previous authors emphasize the novelty aspect of nation-states, Smith looks at how powerful myths, twisted memories, and symbols turned semi-religious provide a sense of historical continuity, and the past existence of a nation justifies its supposed reunification today. This aligns perfectly with Argentina’s retrospection into old Gauchos and the Spanish empire in hopes of finding their national model after migration made waters murky around the ethnic Argentine."]},
+      {"h":"Argentina — Renan","ps":["Argentina’s nationalism, Peronism, is organized around the memory of sacrifice. Perón positioned himself as the leader of the excluded, and Evita’s death in 1952 became a moment of collective grieving for the Argentine people. Renan argues that collective mourning unites people more than shared triumph. The Argentine experience confirms that nationalism is never a static movement, but one that constantly changes, evolving through both violence and peace, as well as by perpetually negotiating what it means to be included or excluded from the nation."]}]}]},
+"conclusion":{"type":"junction","tag":"SYNTHESIS",
+  "title":"Conclusions","sub":"Patterns Across the Network",
+  "tabs":[
+    {"label":"What the Network Shows","sects":[
+      {"h":"Structural Convergences","placeholder":"[Your synthesis of what the network shows.]"},
+      {"h":"Where Theories Diverge","placeholder":"[Where do the theories disagree or apply unevenly?]"}
+    ]},
+    {"label":"Limitations","sects":[{"h":null,"placeholder":"[2 paragraphs: Limitations of this comparative study.]"}]},
+    {"label":"Further Research","sects":[{"h":null,"placeholder":"[2 paragraphs: Directions for future research.]"}]}
+  ]
+},
+"bibliography":{"type":"case","tag":"SOURCES",
+  "title":"Bibliography","sub":"Sources Cited",
+  "tabs":[
+    {"label":"Theories","sects":[
+      {"h":"Primary Theoretical Works","ps":[
+        "Anderson, Benedict. Imagined Communities: Reflections on the Origin and Spread of Nationalism. Verso Books, 1983.",
+        "Benmira, Suliman, and Yusuf Agboola. \u201cThe Evolution of Leadership Theory.\u201d BMJ Leader 5, no. 1 (2021): 3\u20135.",
+        "Hobsbawm, Eric J. Nations and Nationalism Since 1780: Programme, Myth, Reality. Cambridge University Press, 1990.",
+        "Nai, Alessandro, and Emre Toros. \u201cThe Peculiar Personality of Strongmen: Comparing the Big Five and Dark Triad Traits of Autocrats and Non-Autocrats.\u201d Terrorism and Political Violence 32, no. 7 (2020): 1417\u20131438.",
+        "Renan, Ernest. \u201cWhat Is a Nation?\u201d Lecture delivered at the Sorbonne, March 11, 1882. Translated by Martin Thom in Nation and Narration, edited by Homi K. Bhabha. Routledge, 1990.",
+        "Smith, Anthony D. The Ethnic Origins of Nations. Basil Blackwell, 1986."
+      ]}
+    ]},
+    {"label":"Case Studies","sects":[
+      {"h":"Turkey","ps":[
+        "Esen, Berk, and Sebnem Gumuscu. \u201cRising Competitive Authoritarianism in Turkey.\u201d Third World Quarterly 37, no. 9 (2016): 1581\u20131606.",
+        "Tekdemir, Omer. \u201cRight-Wing Populism and Turkey\u2019s Post-Hegemonic Populist Moment.\u201d Third World Quarterly (2019).",
+        "Yilmaz, Ihsan, and Galib Bashirov. \u201cThe AKP after 15 Years: Emergence of Erdoganism in Turkey.\u201d Third World Quarterly 39, no. 9 (2018): 1812\u20131830."
+      ]},
+      {"h":"Zimbabwe","ps":[
+        "Mamvura, Zvinashe. \u201cIs Mugabe Also Among the National Deities and Kings? Place Renaming and the Appropriation of African Ancestral Figures in Zimbabwe.\u201d Journal of Southern African Studies 47, no. 1 (2021): 1\u201318.",
+        "Ndlovu-Gatsheni, Sabelo J. The Zimbabwean Nation-State Project: A History of Nationalism, Authoritarianism and Power in Zimbabwe. Africa Institute of South Africa, 2009.",
+        "Kriger, Norma. \u201cZIMBABWE: Political Constructions of War Veterans.\u201d Review of African Political Economy 28, no. 90 (2001): 491\u2013501."
+      ]},
+      {"h":"Other Cases","ps":[
+        "Backsliding to Autocracy: The Case of Turkey under Erdo\u011fan. PhD Thesis, cited in project materials.",
+        "Ben-Ghiat, Ruth. Strongmen: Mussolini to the Present. W. W. Norton & Company, 2020.",
+        "Levitsky, Steven, and Lucan Way. Competitive Authoritarianism: Hybrid Regimes After the Cold War. Cambridge University Press, 2010.",
+        "Svolik, Milan W. \u201cWhen Polarization Trumps Civic Virtue: Partisan Conflict and the Subversion of Democracy by Incumbents.\u201d Quarterly Journal of Political Science 14, no. 3 (2019): 323\u2013361."
+      ]}
+    ]}
+  ]
+}
+};
+
+// ── INITIALIZE ──
+renderHome();
+ALL_NODES.forEach(id => {
+  ["hn_","hl_"].forEach(pfx => {
+    const el = document.getElementById(pfx+id);
+    if (el) el.addEventListener("click", () => goStation(id));
+  });
+});
+document.getElementById("boardBtn").addEventListener("click", () => {
+  const sp = document.getElementById("splash");
+  sp.classList.add("hide");
+  setTimeout(() => { sp.style.display="none"; }, 1000);
+});
+</script>
+</body>
+</html>
